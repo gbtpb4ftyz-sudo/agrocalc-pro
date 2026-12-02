@@ -1,1 +1,246 @@
 
+(function () {
+
+  "use strict";
+
+  const KEY = "agrocalc_records_v1";
+
+  function init() {
+
+    const page = location.pathname.split("/").pop();
+
+    if (page !== "verrechnung.html") return;
+
+    const main = document.querySelector("main");
+
+    if (!main) return;
+
+    let records = [];
+
+    try {
+
+      records = JSON.parse(
+        localStorage.getItem(KEY) || "[]"
+      );
+
+      records = records.filter(record =>
+        record.type === "maschinen"
+        && record.data
+        && record.summary
+        && Number.isFinite(record.summary.hourCost)
+      );
+
+    } catch (error) {
+
+      records = [];
+    }
+
+    const card = document.createElement("div");
+
+    card.className = "card";
+
+    const heading = document.createElement("h2");
+
+    heading.textContent = "Gespeicherte Maschine übernehmen";
+
+    card.appendChild(heading);
+
+    const select = document.createElement("select");
+
+    select.style.cssText =
+      "width:100%;padding:14px;"
+      + "background:#101914;color:white;"
+      + "border:1px solid #405647;"
+      + "border-radius:10px;font-size:16px;";
+
+    const placeholder = document.createElement("option");
+
+    placeholder.value = "";
+
+    placeholder.textContent = records.length
+      ? "Maschine auswählen"
+      : "Keine Maschinen gespeichert";
+
+    select.appendChild(placeholder);
+
+    records.forEach(record => {
+
+      const option = document.createElement("option");
+
+      option.value = record.id;
+
+      option.textContent = record.name;
+
+      select.appendChild(option);
+
+    });
+
+    card.appendChild(select);
+
+    const preview = document.createElement("p");
+
+    preview.style.cssText =
+      "color:#aab9af;line-height:1.8;"
+      + "white-space:pre-line;";
+
+    card.appendChild(preview);
+
+    const status = document.createElement("p");
+
+    status.style.color = "#a4d65e";
+
+    card.appendChild(status);
+
+    const button = document.createElement("button");
+
+    button.type = "button";
+
+    button.textContent = "Daten übernehmen";
+
+    button.disabled = true;
+
+    button.style.opacity = "0.5";
+
+    card.appendChild(button);
+
+    function selectedRecord() {
+
+      return records.find(record =>
+        record.id === select.value
+      );
+    }
+
+    function getValues(record) {
+
+      const driver = Number(record.data.driver);
+
+      const machine =
+        Number(record.summary.hourCost) - driver;
+
+      const hours = Number(record.data.hours);
+
+      if (!Number.isFinite(machine)
+          || !Number.isFinite(driver)
+          || !Number.isFinite(hours)
+          || machine < 0
+          || driver < 0
+          || hours <= 0) {
+
+        return null;
+      }
+
+      return {
+        machine: machine,
+        driver: driver,
+        hours: hours
+      };
+    }
+
+    function euro(value) {
+
+      return value.toLocaleString("de-DE", {
+        style: "currency",
+        currency: "EUR"
+      });
+    }
+
+    select.addEventListener("change", () => {
+
+      const record = selectedRecord();
+
+      status.textContent = "";
+
+      const values = record
+        ? getValues(record)
+        : null;
+
+      button.disabled = !values;
+
+      button.style.opacity = values ? "1" : "0.5";
+
+      if (!values) {
+
+        preview.textContent = "";
+
+        return;
+      }
+
+      preview.textContent =
+        "Maschinenkosten: "
+        + euro(values.machine) + " / h\n"
+        + "Fahrerkosten: "
+        + euro(values.driver) + " / h\n"
+        + "Betriebsstunden: "
+        + values.hours.toLocaleString("de-DE")
+        + " h / Jahr";
+    });
+
+    function setField(id, value) {
+
+      const field = document.getElementById(id);
+
+      if (!field) return;
+
+      field.value = value;
+    }
+
+    button.addEventListener("click", () => {
+
+      const record = selectedRecord();
+
+      if (!record) return;
+
+      const values = getValues(record);
+
+      if (!values) return;
+
+      if (!confirm(
+        "Maschinendaten übernehmen? "
+        + "Die bisherigen Maschinen- und "
+        + "Fahrerkosten werden ersetzt."
+      )) return;
+
+      setField("name", record.name);
+
+      setField("machine",
+        values.machine.toFixed(2));
+
+      setField("driver",
+        values.driver.toFixed(2));
+
+      if (typeof window.calculate === "function") {
+
+        window.calculate();
+      }
+
+      status.textContent =
+        "✓ Daten übernommen: " + record.name;
+    });
+
+    const note = document.createElement("p");
+
+    note.className = "note";
+
+    note.textContent =
+      "Die Maschinenkosten werden ohne Fahrer "
+      + "übernommen. Die abrechenbaren Stunden "
+      + "und die Auslastung bleiben unverändert.";
+
+    card.appendChild(note);
+
+    main.prepend(card);
+  }
+
+  if (document.readyState === "loading") {
+
+    document.addEventListener(
+      "DOMContentLoaded", init
+    );
+
+  } else {
+
+    init();
+  }
+
+})();
+
