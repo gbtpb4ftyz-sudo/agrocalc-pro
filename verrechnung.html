@@ -1,1 +1,483 @@
 
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#142b22">
+<title>Verrechnungssätze | AgroCalc PRO</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #101914;
+  color: white;
+  font-family: -apple-system, Arial, sans-serif;
+}
+header {
+  padding: 25px 20px;
+  background: #142b22;
+  border-bottom: 3px solid #a4d65e;
+}
+header a {
+  color: #a4d65e;
+  text-decoration: none;
+}
+h1 {
+  margin: 15px 0 0;
+  font-size: 30px;
+}
+h1 span {
+  color: #a4d65e;
+}
+header p {
+  color: #aab9af;
+}
+main {
+  padding: 20px;
+  max-width: 800px;
+  margin: auto;
+}
+.card {
+  background: #1c2c23;
+  border: 1px solid #34483b;
+  border-radius: 16px;
+  padding: 20px;
+  margin-bottom: 18px;
+}
+h2 {
+  font-size: 20px;
+  color: #a4d65e;
+  margin-top: 0;
+}
+label {
+  display: block;
+  font-size: 14px;
+  color: #c3d0c7;
+  margin: 15px 0 7px;
+}
+input {
+  width: 100%;
+  padding: 14px;
+  background: #101914;
+  border: 1px solid #405647;
+  border-radius: 10px;
+  color: white;
+  font-size: 16px;
+}
+input:focus {
+  outline: 1px solid #a4d65e;
+}
+.result {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 15px 0;
+  border-bottom: 1px solid #34483b;
+}
+.result strong {
+  text-align: right;
+}
+.highlight {
+  background: #142b22;
+  border: 1px solid #a4d65e;
+  border-radius: 12px;
+  padding: 20px;
+  margin-top: 20px;
+  text-align: center;
+}
+.big {
+  font-size: 34px;
+  font-weight: bold;
+  color: #a4d65e;
+  margin: 10px 0;
+}
+small {
+  color: #aab9af;
+}
+button {
+  width: 100%;
+  padding: 16px;
+  margin-top: 15px;
+  border: none;
+  border-radius: 10px;
+  background: #a4d65e;
+  color: #101914;
+  font-size: 16px;
+  font-weight: bold;
+}
+.note {
+  color: #aab9af;
+  font-size: 13px;
+  line-height: 1.6;
+}
+#error {
+  color: #ff9999;
+}
+footer {
+  padding: 25px;
+  text-align: center;
+  font-size: 12px;
+  color: #aab9af;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <a href="index.html">← Dashboard</a>
+  <h1>AgroCalc <span>PRO</span></h1>
+  <p>Verrechnungssätze und Preisgestaltung</p>
+</header>
+
+<main>
+
+<form id="calculator">
+
+<div class="card">
+  <h2>01 – Maschine und Dienstleistung</h2>
+
+  <label>Maschinenbezeichnung</label>
+  <input type="text" id="name"
+  placeholder="z. B. Fendt 724 Vario">
+
+  <label>Art der Dienstleistung</label>
+  <input type="text" id="service"
+  placeholder="z. B. Grubbern">
+
+  <label>Maschinenkosten ohne Fahrer (€ / Stunde)</label>
+  <input type="number" id="machine"
+  min="0" step="0.01" value="56.70" required>
+
+  <label>Fahrerkosten (€ / Stunde)</label>
+  <input type="number" id="driver"
+  min="0" step="0.01" value="28" required>
+
+  <label>Zusätzliche Anbaugerätekosten (€ / Stunde)</label>
+  <input type="number" id="equipment"
+  min="0" step="0.01" value="15" required>
+
+  <label>Sonstige direkte Kosten (€ / Stunde)</label>
+  <input type="number" id="other"
+  min="0" step="0.01" value="0" required>
+</div>
+
+<div class="card">
+  <h2>02 – Zuschläge und Gewinn</h2>
+
+  <label>Gemeinkostenzuschlag (%)</label>
+  <input type="number" id="overhead"
+  min="0" step="0.1" value="5" required>
+
+  <label>Risikoaufschlag (%)</label>
+  <input type="number" id="risk"
+  min="0" step="0.1" value="3" required>
+
+  <label>Gewünschte Gewinnmarge vom Umsatz (%)</label>
+  <input type="number" id="margin"
+  min="0" max="99" step="0.1" value="15" required>
+
+  <label>Umsatzsteuer (%)</label>
+  <input type="number" id="tax"
+  min="0" max="100" step="0.1" value="19" required>
+</div>
+
+<div class="card">
+  <h2>03 – Arbeitsleistung und Auslastung</h2>
+
+  <label>Arbeitsleistung (Hektar / Stunde)</label>
+  <input type="number" id="hectares"
+  min="0" step="0.1" value="3" required>
+
+  <label>Abrechenbare Stunden pro Jahr</label>
+  <input type="number" id="hours"
+  min="0" step="1" value="1000" required>
+
+  <label>Abrechenbarer Anteil der Einsatzzeit (%)</label>
+  <input type="number" id="utilization"
+  min="1" max="100" step="0.1" value="100" required>
+
+  <p class="note">
+    Bei nicht abrechenbaren Rüstzeiten,
+    Anfahrten oder Wartezeiten kann der
+    abrechenbare Anteil reduziert werden.
+    Bei reinen Transportarbeiten ohne
+    Hektarbezug einfach 0 Hektar eingeben.
+  </p>
+</div>
+
+<div class="card">
+  <h2>04 – Kostenübersicht</h2>
+
+  <p id="error"></p>
+
+  <div class="result">
+    <span>Maschinenkosten inkl. Fahrer</span>
+    <strong id="machineDriver">–</strong>
+  </div>
+
+  <div class="result">
+    <span>Direkte Gesamtkosten / Einsatzstunde</span>
+    <strong id="direct">–</strong>
+  </div>
+
+  <div class="result">
+    <span>Gemeinkosten / Einsatzstunde</span>
+    <strong id="overheadCost">–</strong>
+  </div>
+
+  <div class="result">
+    <span>Selbstkosten / abrechenbare Stunde</span>
+    <strong id="selfCost">–</strong>
+  </div>
+
+  <div class="result">
+    <span>Risikorücklage / abrechenbare Stunde</span>
+    <strong id="riskCost">–</strong>
+  </div>
+
+  <div class="highlight">
+    <small>Kostendeckender Mindestpreis netto</small>
+    <div class="big" id="minimum">–</div>
+    <small>pro abrechenbarer Stunde inkl. Risikorücklage</small>
+  </div>
+</div>
+
+<div class="card">
+  <h2>05 – Empfohlene Verkaufspreise</h2>
+
+  <div class="highlight">
+    <small>Empfohlener Stundenpreis netto</small>
+    <div class="big" id="netPrice">–</div>
+    <small>inklusive Gewinnmarge</small>
+  </div>
+
+  <div class="highlight">
+    <small>Empfohlener Stundenpreis brutto</small>
+    <div class="big" id="grossPrice">–</div>
+    <small>inklusive Umsatzsteuer</small>
+  </div>
+
+  <div class="result">
+    <span>Hektarpreis netto</span>
+    <strong id="netHectare">–</strong>
+  </div>
+
+  <div class="result">
+    <span>Hektarpreis brutto</span>
+    <strong id="grossHectare">–</strong>
+  </div>
+
+  <div class="result">
+    <span>Kalkulierter Gewinn / Stunde</span>
+    <strong id="profitHour">–</strong>
+  </div>
+
+  <div class="result">
+    <span>Gewinnmarge</span>
+    <strong id="actualMargin">–</strong>
+  </div>
+</div>
+
+<div class="card">
+  <h2>06 – Jahresauswertung</h2>
+
+  <div class="result">
+    <span>Benötigte Einsatzstunden / Jahr</span>
+    <strong id="actualHours">–</strong>
+  </div>
+
+  <div class="result">
+    <span>Jährlicher Nettoumsatz</span>
+    <strong id="annualRevenue">–</strong>
+  </div>
+
+  <div class="result">
+    <span>Jährliche Selbstkosten</span>
+    <strong id="annualCost">–</strong>
+  </div>
+
+  <div class="result">
+    <span>Jährliche Risikorücklage</span>
+    <strong id="annualRisk">–</strong>
+  </div>
+
+  <div class="highlight">
+    <small>Kalkulierter Jahresgewinn</small>
+    <div class="big" id="annualProfit">–</div>
+    <small>nach Risikorücklage und vor Steuern</small>
+  </div>
+
+  <p class="note">
+    Alle Kosten werden netto eingegeben.
+    Bereits in den Maschinenkosten enthaltene
+    Kosten dürfen nicht doppelt erfasst werden.
+    Die Gewinnmarge bezieht sich auf den
+    Nettoumsatz und nicht auf die Selbstkosten.
+    Der Risikoaufschlag wird als kalkulatorische
+    Rücklage berücksichtigt.
+    Der tatsächliche Gewinn kann abweichen.
+  </p>
+
+  <button type="button" onclick="calculate()">
+    Verrechnungssätze berechnen
+  </button>
+
+  <button type="reset">
+    Eingaben zurücksetzen
+  </button>
+
+</div>
+
+</form>
+</main>
+
+<footer>
+  AgroCalc PRO – Landtechnik. Kosten. Wirtschaftlichkeit.
+</footer>
+
+<script>
+
+function n(id) {
+  return Number(document.getElementById(id).value);
+}
+
+function euro(value) {
+  return value.toLocaleString("de-DE", {
+    style: "currency",
+    currency: "EUR"
+  });
+}
+
+function txt(id, value) {
+  document.getElementById(id).textContent = value;
+}
+
+function out(id, value) {
+  txt(id, euro(value));
+}
+
+function calculate() {
+
+  const form = document.getElementById("calculator");
+
+  const margin = n("margin") / 100;
+  const tax = n("tax") / 100;
+  const utilization = n("utilization") / 100;
+  const hours = n("hours");
+  const hectares = n("hectares");
+
+  if (!form.checkValidity()
+      || margin >= 1
+      || utilization <= 0
+      || utilization > 1) {
+
+    txt("error", "Bitte Eingaben prüfen.");
+
+    ["machineDriver","direct","overheadCost",
+    "selfCost","riskCost","minimum",
+    "netPrice","grossPrice","netHectare",
+    "grossHectare","profitHour","actualMargin",
+    "actualHours","annualRevenue","annualCost",
+    "annualRisk","annualProfit"]
+    .forEach(id => txt(id, "–"));
+
+    return;
+  }
+
+  txt("error", "");
+
+  const machineDriver = n("machine") + n("driver");
+
+  const direct = machineDriver
+    + n("equipment")
+    + n("other");
+
+  const overheadCost = direct * n("overhead") / 100;
+
+  const selfCost = (direct + overheadCost)
+    / utilization;
+
+  const riskCost = selfCost * n("risk") / 100;
+
+  const minimum = selfCost + riskCost;
+
+  const netPrice = minimum / (1 - margin);
+
+  const grossPrice = netPrice * (1 + tax);
+
+  const profitHour = netPrice - minimum;
+
+  const annualRevenue = netPrice * hours;
+
+  const annualCost = selfCost * hours;
+
+  const annualRisk = riskCost * hours;
+
+  const annualProfit = profitHour * hours;
+
+  const actualHours = hours / utilization;
+
+  out("machineDriver", machineDriver);
+  out("direct", direct);
+  out("overheadCost", overheadCost);
+  out("selfCost", selfCost);
+  out("riskCost", riskCost);
+  out("minimum", minimum);
+  out("netPrice", netPrice);
+  out("grossPrice", grossPrice);
+  out("profitHour", profitHour);
+  out("annualRevenue", annualRevenue);
+  out("annualCost", annualCost);
+  out("annualRisk", annualRisk);
+  out("annualProfit", annualProfit);
+
+  txt("actualMargin", netPrice > 0
+    ? (margin * 100).toFixed(1)
+      .replace(".", ",") + " %"
+    : "–");
+
+  txt("actualHours",
+    actualHours.toLocaleString("de-DE", {
+      maximumFractionDigits: 1
+    }) + " h");
+
+  if (hectares > 0) {
+
+    out("netHectare", netPrice / hectares);
+
+    out("grossHectare", grossPrice / hectares);
+
+  } else {
+
+    txt("netHectare", "–");
+    txt("grossHectare", "–");
+  }
+}
+
+document.querySelectorAll("input").forEach(input => {
+  input.addEventListener("input", calculate);
+});
+
+document.getElementById("calculator")
+.addEventListener("reset", () => {
+  setTimeout(calculate, 0);
+});
+
+document.getElementById("calculator")
+.addEventListener("submit", event => {
+  event.preventDefault();
+  calculate();
+});
+
+calculate();
+
+</script>
+
+</body>
+</html>
+
