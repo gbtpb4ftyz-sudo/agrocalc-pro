@@ -1,1 +1,475 @@
 
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#142b22">
+<title>Betriebsstundenermittlung | AgroCalc PRO</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #101914;
+  color: white;
+  font-family: -apple-system, Arial, sans-serif;
+}
+header {
+  padding: 25px 20px;
+  background: #142b22;
+  border-bottom: 3px solid #a4d65e;
+}
+header a {
+  color: #a4d65e;
+  text-decoration: none;
+}
+h1 {
+  margin: 15px 0 0;
+  font-size: 30px;
+}
+h1 span {
+  color: #a4d65e;
+}
+header p {
+  color: #aab9af;
+}
+main {
+  padding: 20px;
+  max-width: 800px;
+  margin: auto;
+}
+.card {
+  background: #1c2c23;
+  border: 1px solid #34483b;
+  border-radius: 16px;
+  padding: 20px;
+  margin-bottom: 18px;
+}
+h2 {
+  font-size: 20px;
+  color: #a4d65e;
+  margin-top: 0;
+}
+label {
+  display: block;
+  font-size: 14px;
+  color: #c3d0c7;
+  margin: 15px 0 7px;
+}
+input {
+  width: 100%;
+  padding: 14px;
+  background: #101914;
+  border: 1px solid #405647;
+  border-radius: 10px;
+  color: white;
+  font-size: 16px;
+}
+input:focus {
+  outline: 1px solid #a4d65e;
+}
+.result {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 15px 0;
+  border-bottom: 1px solid #34483b;
+}
+.result strong {
+  text-align: right;
+}
+.highlight {
+  background: #142b22;
+  border: 1px solid #a4d65e;
+  border-radius: 12px;
+  padding: 20px;
+  margin-top: 20px;
+  text-align: center;
+}
+.big {
+  font-size: 34px;
+  font-weight: bold;
+  color: #a4d65e;
+  margin: 10px 0;
+}
+small {
+  color: #aab9af;
+}
+button {
+  width: 100%;
+  padding: 16px;
+  margin-top: 15px;
+  border: none;
+  border-radius: 10px;
+  background: #a4d65e;
+  color: #101914;
+  font-size: 16px;
+  font-weight: bold;
+}
+.note {
+  color: #aab9af;
+  font-size: 13px;
+  line-height: 1.6;
+}
+#rating {
+  padding: 18px;
+  margin-top: 20px;
+  border-radius: 10px;
+  font-weight: bold;
+  text-align: center;
+}
+#error {
+  color: #ff9999;
+}
+footer {
+  padding: 25px;
+  text-align: center;
+  font-size: 12px;
+  color: #aab9af;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <a href="index.html">← Dashboard</a>
+  <h1>AgroCalc <span>PRO</span></h1>
+  <p>Betriebsstundenermittlung</p>
+</header>
+
+<main>
+
+<form id="calculator">
+
+<div class="card">
+  <h2>01 – Maschinendaten</h2>
+
+  <label>Maschinenbezeichnung</label>
+  <input type="text" id="name"
+  placeholder="z. B. Fendt 726 Vario">
+
+  <label>Kaufpreis netto (€)</label>
+  <input type="number" id="price"
+  min="1" value="180000" required>
+
+  <label>Voraussichtlicher Restwert (€)</label>
+  <input type="number" id="rest"
+  min="0" value="80000" required>
+
+  <label>Nutzungsdauer (Jahre)</label>
+  <input type="number" id="years"
+  min="1" value="5" required>
+
+  <label>Kalkulatorischer Zinssatz (%)</label>
+  <input type="number" id="interest"
+  min="0" step="0.1" value="4" required>
+
+  <label>Versicherung (€ / Jahr)</label>
+  <input type="number" id="insurance"
+  min="0" value="1500" required>
+
+  <label>Sonstige Fixkosten (€ / Jahr)</label>
+  <input type="number" id="other"
+  min="0" value="500" required>
+</div>
+
+<div class="card">
+  <h2>02 – Variable Kosten</h2>
+
+  <label>Dieselverbrauch (Liter / Stunde)</label>
+  <input type="number" id="diesel"
+  min="0" step="0.1" value="15" required>
+
+  <label>Dieselpreis netto (€ / Liter)</label>
+  <input type="number" id="fuelprice"
+  min="0" step="0.01" value="1.50" required>
+
+  <label>Wartung und Reparaturen (€ / Stunde)</label>
+  <input type="number" id="repair"
+  min="0" step="0.01" value="5" required>
+
+  <label>Verschleiß und sonstige Kosten (€ / Stunde)</label>
+  <input type="number" id="wear"
+  min="0" step="0.01" value="2" required>
+
+  <label>Eigene Fahrerkosten (€ / Stunde)</label>
+  <input type="number" id="driver"
+  min="0" step="0.01" value="28" required>
+</div>
+
+<div class="card">
+  <h2>03 – Alternative und Auslastung</h2>
+
+  <label>Mietpreis oder Lohnunternehmer (€ / Stunde)</label>
+  <input type="number" id="alternative"
+  min="0" step="0.01" value="90" required>
+
+  <label>Zusätzliche Dieselkosten bei der Alternative (€ / Stunde)</label>
+  <input type="number" id="altFuel"
+  min="0" step="0.01" value="0" required>
+
+  <label>Zusätzliche Fahrerkosten bei der Alternative (€ / Stunde)</label>
+  <input type="number" id="altDriver"
+  min="0" step="0.01" value="0" required>
+
+  <label>Sonstige Zusatzkosten der Alternative (€ / Stunde)</label>
+  <input type="number" id="altOther"
+  min="0" step="0.01" value="0" required>
+
+  <label>Geplante Betriebsstunden pro Jahr</label>
+  <input type="number" id="hours"
+  min="1" value="1000" required>
+</div>
+
+<div class="card">
+  <h2>04 – Wirtschaftliche Auswertung</h2>
+
+  <p id="error"></p>
+
+  <div class="result">
+    <span>Abschreibung / Jahr</span>
+    <strong id="depreciation">–</strong>
+  </div>
+
+  <div class="result">
+    <span>Kalkulatorische Zinsen / Jahr</span>
+    <strong id="capital">–</strong>
+  </div>
+
+  <div class="result">
+    <span>Fixkosten / Jahr</span>
+    <strong id="fixed">–</strong>
+  </div>
+
+  <div class="result">
+    <span>Variable Eigenkosten inkl. Fahrer / Stunde</span>
+    <strong id="variable">–</strong>
+  </div>
+
+  <div class="result">
+    <span>Gesamtkosten der Alternative / Stunde</span>
+    <strong id="alternativeTotal">–</strong>
+  </div>
+
+  <div class="highlight">
+    <small>Wirtschaftlichkeitsschwelle</small>
+    <div class="big" id="breakEven">–</div>
+    <small>Betriebsstunden pro Jahr</small>
+  </div>
+
+  <div class="result">
+    <span>Geplante Betriebsstunden</span>
+    <strong id="planned">–</strong>
+  </div>
+
+  <div class="result">
+    <span>Auslastungsreserve</span>
+    <strong id="reserve">–</strong>
+  </div>
+
+  <div class="result">
+    <span>Eigene Maschine / Stunde</span>
+    <strong id="ownHour">–</strong>
+  </div>
+
+  <div class="result">
+    <span>Eigene Maschine / Jahr</span>
+    <strong id="ownAnnual">–</strong>
+  </div>
+
+  <div class="result">
+    <span>Alternative / Jahr</span>
+    <strong id="altAnnual">–</strong>
+  </div>
+
+  <div class="highlight">
+    <small>Kostenvorteil der eigenen Maschine</small>
+    <div class="big" id="saving">–</div>
+    <small>pro Jahr</small>
+  </div>
+
+  <div id="rating"></div>
+
+  <p class="note">
+    Alle Angaben netto. Die Berechnung setzt
+    vergleichbare Arbeitsleistungen und konstante
+    Stundenkosten voraus. Bei Mietmaschinen müssen
+    nicht enthaltene Diesel-, Fahrer- und sonstige
+    Kosten zusätzlich eingetragen werden.
+    Bei Lohnunternehmen mit Komplettpreis bleiben
+    diese Zusatzkosten auf null.
+    Finanzierung, Steuern und Ausfallrisiken werden
+    nicht gesondert berücksichtigt.
+  </p>
+
+  <button type="button" onclick="calculate()">
+    Betriebsstunden berechnen
+  </button>
+
+  <button type="reset">
+    Eingaben zurücksetzen
+  </button>
+</div>
+
+</form>
+</main>
+
+<footer>
+  AgroCalc PRO – Landtechnik. Kosten. Wirtschaftlichkeit.
+</footer>
+
+<script>
+
+function n(id) {
+  return Number(document.getElementById(id).value);
+}
+
+function euro(value) {
+  return value.toLocaleString("de-DE", {
+    style: "currency",
+    currency: "EUR"
+  });
+}
+
+function txt(id, value) {
+  document.getElementById(id).textContent = value;
+}
+
+function out(id, value) {
+  txt(id, euro(value));
+}
+
+function hoursText(value) {
+  return value.toLocaleString("de-DE", {
+    maximumFractionDigits: 0
+  }) + " h";
+}
+
+function calculate() {
+
+  const price = n("price");
+  const rest = n("rest");
+  const years = n("years");
+  const interest = n("interest") / 100;
+  const hours = n("hours");
+
+  const rating = document.getElementById("rating");
+
+  if (!document.getElementById("calculator").checkValidity()
+      || rest > price || years <= 0 || hours <= 0) {
+
+    txt("error", "Bitte Eingaben prüfen.");
+
+    ["depreciation","capital","fixed",
+    "variable","alternativeTotal","breakEven",
+    "planned","reserve","ownHour",
+    "ownAnnual","altAnnual","saving"]
+    .forEach(id => txt(id, "–"));
+
+    rating.textContent = "";
+    rating.style.background = "transparent";
+    return;
+  }
+
+  txt("error", "");
+
+  const depreciation = (price - rest) / years;
+
+  const capital = ((price + rest) / 2) * interest;
+
+  const fixed = depreciation + capital
+    + n("insurance") + n("other");
+
+  const variable = n("diesel") * n("fuelprice")
+    + n("repair") + n("wear") + n("driver");
+
+  const alternative = n("alternative")
+    + n("altFuel") + n("altDriver")
+    + n("altOther");
+
+  const difference = alternative - variable;
+
+  const ownAnnual = fixed + variable * hours;
+
+  const ownHour = ownAnnual / hours;
+
+  const altAnnual = alternative * hours;
+
+  const saving = altAnnual - ownAnnual;
+
+  out("depreciation", depreciation);
+  out("capital", capital);
+  out("fixed", fixed);
+  out("variable", variable);
+  out("alternativeTotal", alternative);
+  out("ownHour", ownHour);
+  out("ownAnnual", ownAnnual);
+  out("altAnnual", altAnnual);
+  out("saving", saving);
+
+  txt("planned", hoursText(hours));
+
+  if (difference > 0) {
+
+    const breakEven = Math.ceil(fixed / difference);
+
+    txt("breakEven", hoursText(breakEven));
+
+    txt("reserve", hoursText(hours - breakEven));
+
+  } else {
+
+    txt("breakEven",
+      fixed === 0 && difference === 0
+      ? "Kostengleich"
+      : "Keine");
+
+    txt("reserve", "–");
+  }
+
+  if (saving > 0.01) {
+
+    rating.textContent =
+      "✓ Eigene Maschine ist kostengünstiger";
+
+    rating.style.background = "#23482c";
+    rating.style.color = "#a4d65e";
+
+  } else if (Math.abs(saving) <= 0.01) {
+
+    rating.textContent =
+      "Beide Varianten sind kostengleich";
+
+    rating.style.background = "#493d20";
+    rating.style.color = "#ffd166";
+
+  } else {
+
+    rating.textContent =
+      "⚠ Miete oder Lohnunternehmen ist günstiger";
+
+    rating.style.background = "#482525";
+    rating.style.color = "#ff9999";
+  }
+}
+
+document.querySelectorAll("input").forEach(input => {
+  input.addEventListener("input", calculate);
+});
+
+document.getElementById("calculator")
+.addEventListener("reset", () => {
+  setTimeout(calculate, 0);
+});
+
+calculate();
+
+</script>
+
+</body>
+</html>
+
