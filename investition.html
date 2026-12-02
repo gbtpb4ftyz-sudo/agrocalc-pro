@@ -1,1 +1,515 @@
 
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#142b22">
+<title>Investitionsrechner | AgroCalc PRO</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #101914;
+  color: white;
+  font-family: -apple-system, Arial, sans-serif;
+}
+header {
+  padding: 25px 20px;
+  background: #142b22;
+  border-bottom: 3px solid #a4d65e;
+}
+header a {
+  color: #a4d65e;
+  text-decoration: none;
+}
+h1 {
+  margin: 15px 0 0;
+  font-size: 30px;
+}
+h1 span {
+  color: #a4d65e;
+}
+header p {
+  color: #aab9af;
+}
+main {
+  padding: 20px;
+  max-width: 800px;
+  margin: auto;
+}
+.card {
+  background: #1c2c23;
+  border: 1px solid #34483b;
+  border-radius: 16px;
+  padding: 20px;
+  margin-bottom: 18px;
+}
+h2 {
+  font-size: 20px;
+  color: #a4d65e;
+  margin-top: 0;
+}
+label {
+  display: block;
+  font-size: 14px;
+  color: #c3d0c7;
+  margin: 15px 0 7px;
+}
+input {
+  width: 100%;
+  padding: 14px;
+  background: #101914;
+  border: 1px solid #405647;
+  border-radius: 10px;
+  color: white;
+  font-size: 16px;
+}
+input:focus {
+  outline: 1px solid #a4d65e;
+}
+.result {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 15px 0;
+  border-bottom: 1px solid #34483b;
+}
+.result strong {
+  text-align: right;
+}
+.highlight {
+  background: #142b22;
+  border: 1px solid #a4d65e;
+  border-radius: 12px;
+  padding: 20px;
+  margin-top: 20px;
+  text-align: center;
+}
+.big {
+  font-size: 32px;
+  font-weight: bold;
+  color: #a4d65e;
+  margin: 10px 0;
+}
+small {
+  color: #aab9af;
+}
+button {
+  width: 100%;
+  padding: 16px;
+  margin-top: 15px;
+  border: none;
+  border-radius: 10px;
+  background: #a4d65e;
+  color: #101914;
+  font-size: 16px;
+  font-weight: bold;
+}
+.note {
+  color: #aab9af;
+  font-size: 13px;
+  line-height: 1.6;
+}
+#rating {
+  padding: 18px;
+  margin-top: 20px;
+  border-radius: 10px;
+  font-weight: bold;
+  text-align: center;
+}
+#error {
+  color: #ff9999;
+}
+footer {
+  padding: 25px;
+  text-align: center;
+  font-size: 12px;
+  color: #aab9af;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <a href="index.html">← Dashboard</a>
+  <h1>AgroCalc <span>PRO</span></h1>
+  <p>Investitionsrechner</p>
+</header>
+
+<main>
+
+<form id="calculator">
+
+<div class="card">
+  <h2>01 – Investition</h2>
+
+  <label>Maschinenbezeichnung</label>
+  <input type="text" id="name"
+  placeholder="z. B. Claas Arion 660">
+
+  <label>Kaufpreis netto (€)</label>
+  <input type="number" id="price"
+  min="1" value="180000" required>
+
+  <label>Eigenkapital (€)</label>
+  <input type="number" id="equity"
+  min="0" value="30000" required>
+
+  <label>Restwert am Ende der Nutzungsdauer (€)</label>
+  <input type="number" id="rest"
+  min="0" value="80000" required>
+
+  <label>Nutzungsdauer (Jahre)</label>
+  <input type="number" id="years"
+  min="1" max="50" value="10" required>
+</div>
+
+<div class="card">
+  <h2>02 – Finanzierung</h2>
+
+  <label>Kreditzinssatz (%)</label>
+  <input type="number" id="interest"
+  min="0" step="0.1" value="4" required>
+
+  <label>Finanzierungslaufzeit (Jahre)</label>
+  <input type="number" id="loanYears"
+  min="1" max="50" value="7" required>
+</div>
+
+<div class="card">
+  <h2>03 – Einnahmen und Einsparungen</h2>
+
+  <label>Zusätzliche Einnahmen (€ / Jahr)</label>
+  <input type="number" id="revenue"
+  min="0" value="20000" required>
+
+  <label>Eingesparte Fremdleistungen (€ / Jahr)</label>
+  <input type="number" id="external"
+  min="0" value="15000" required>
+
+  <label>Arbeitszeitersparnis (Stunden / Jahr)</label>
+  <input type="number" id="savedHours"
+  min="0" value="200" required>
+
+  <label>Wert einer eingesparten Arbeitsstunde (€)</label>
+  <input type="number" id="hourValue"
+  min="0" step="0.01" value="28" required>
+
+  <label>Davon tatsächlich zahlungswirksame
+  Arbeitskostenersparnis (€ / Jahr)</label>
+  <input type="number" id="cashLabor"
+  min="0" value="0" required>
+
+  <label>Sonstige jährliche Einsparungen (€)</label>
+  <input type="number" id="savings"
+  min="0" value="3000" required>
+</div>
+
+<div class="card">
+  <h2>04 – Zusätzliche Betriebskosten</h2>
+
+  <label>Diesel und Energie (€ / Jahr)</label>
+  <input type="number" id="fuel"
+  min="0" value="8000" required>
+
+  <label>Wartung und Reparaturen (€ / Jahr)</label>
+  <input type="number" id="maintenance"
+  min="0" value="4000" required>
+
+  <label>Versicherung (€ / Jahr)</label>
+  <input type="number" id="insurance"
+  min="0" value="1500" required>
+
+  <label>Sonstige Kosten (€ / Jahr)</label>
+  <input type="number" id="other"
+  min="0" value="500" required>
+</div>
+
+<div class="card">
+  <h2>05 – Wirtschaftliche Auswertung</h2>
+
+  <p id="error"></p>
+
+  <div class="result">
+    <span>Finanzierungsbedarf</span>
+    <strong id="loan">–</strong>
+  </div>
+
+  <div class="result">
+    <span>Jährliche Kreditrate</span>
+    <strong id="payment">–</strong>
+  </div>
+
+  <div class="result">
+    <span>Monatliche Rücklage für Kreditrate</span>
+    <strong id="monthly">–</strong>
+  </div>
+
+  <div class="result">
+    <span>Gesamte Kreditzinsen</span>
+    <strong id="totalInterest">–</strong>
+  </div>
+
+  <div class="result">
+    <span>Einnahmen und Einsparungen / Jahr</span>
+    <strong id="benefit">–</strong>
+  </div>
+
+  <div class="result">
+    <span>Betriebskosten / Jahr</span>
+    <strong id="costs">–</strong>
+  </div>
+
+  <div class="result">
+    <span>Abschreibung / Jahr</span>
+    <strong id="depreciation">–</strong>
+  </div>
+
+  <div class="result">
+    <span>Wirtschaftlicher Überschuss vor Finanzierung / Jahr</span>
+    <strong id="surplus">–</strong>
+  </div>
+
+  <div class="highlight">
+    <small>Liquidität während der Finanzierung</small>
+    <div class="big" id="cashflow">–</div>
+    <small>pro Jahr vor Steuern</small>
+  </div>
+
+  <div class="highlight">
+    <small>Liquidität nach der Finanzierung</small>
+    <div class="big" id="afterLoan">–</div>
+    <small>pro Jahr bei weiterer Nutzung</small>
+  </div>
+
+  <div class="highlight">
+    <small>Statische Amortisationsdauer</small>
+    <div class="big" id="payback">–</div>
+    <small>ohne Restwert und Finanzierung</small>
+  </div>
+
+  <div class="result">
+    <span>Kalkulatorisches Ergebnis im ersten Jahr</span>
+    <strong id="profit">–</strong>
+  </div>
+
+  <div class="result">
+    <span>Statische Kapitalrendite vor Finanzierung</span>
+    <strong id="roi">–</strong>
+  </div>
+
+  <div class="result">
+    <span>Liquidität über die Nutzungsdauer inkl. Verkauf</span>
+    <strong id="lifetime">–</strong>
+  </div>
+
+  <div id="rating"></div>
+
+  <p class="note">
+    Alle Angaben netto und vor Steuern.
+    Die Finanzierung wird als Annuitätendarlehen
+    mit jährlicher Zahlung berechnet.
+    Die monatliche Rücklage entspricht einem
+    Zwölftel der Jahresrate.
+    Arbeitszeitersparnisse sind nicht automatisch
+    zahlungswirksam.
+    Die Bewertung ist eine vereinfachte
+    Entscheidungshilfe ohne Abzinsung,
+    Preissteigerungen oder Eigenkapitalzinsen.
+  </p>
+
+  <button type="button" onclick="calculate()">
+    Investition berechnen
+  </button>
+
+  <button type="reset">
+    Eingaben zurücksetzen
+  </button>
+</div>
+
+</form>
+</main>
+
+<footer>
+  AgroCalc PRO – Landtechnik. Kosten. Wirtschaftlichkeit.
+</footer>
+
+<script>
+
+function n(id) {
+  return Number(document.getElementById(id).value);
+}
+
+function euro(value) {
+  return value.toLocaleString("de-DE", {
+    style: "currency",
+    currency: "EUR"
+  });
+}
+
+function out(id, value) {
+  document.getElementById(id).textContent = euro(value);
+}
+
+function txt(id, value) {
+  document.getElementById(id).textContent = value;
+}
+
+function calculate() {
+
+  const price = n("price");
+  const equity = n("equity");
+  const rest = n("rest");
+  const years = n("years");
+  const interest = n("interest") / 100;
+  const loanYears = n("loanYears");
+
+  const laborValue = n("savedHours") * n("hourValue");
+  const cashLabor = n("cashLabor");
+
+  const rating = document.getElementById("rating");
+
+  if (!document.getElementById("calculator").checkValidity()
+      || equity > price
+      || rest > price
+      || cashLabor > laborValue
+      || (equity < price && loanYears > years)) {
+
+    txt("error",
+      "Bitte Eingaben prüfen. Eigenkapital und Restwert dürfen den Kaufpreis nicht überschreiten. Die Kreditlaufzeit darf nicht länger als die Nutzungsdauer sein. Zahlungswirksame Arbeitsersparnisse dürfen den gesamten Wert der Arbeitsersparnis nicht überschreiten.");
+
+    ["loan","payment","monthly","totalInterest",
+    "benefit","costs","depreciation","surplus",
+    "cashflow","afterLoan","payback","profit",
+    "roi","lifetime"].forEach(id => txt(id,"–"));
+
+    rating.textContent = "";
+    rating.style.background = "transparent";
+    return;
+  }
+
+  txt("error", "");
+
+  const loan = price - equity;
+
+  let payment = 0;
+
+  if (loan > 0) {
+    if (interest === 0) {
+      payment = loan / loanYears;
+    } else {
+      payment = loan * interest /
+        (1 - Math.pow(1 + interest, -loanYears));
+    }
+  }
+
+  const totalInterest = payment * loanYears - loan;
+
+  const cashBenefit = n("revenue")
+    + n("external")
+    + cashLabor
+    + n("savings");
+
+  const benefit = cashBenefit
+    + laborValue - cashLabor;
+
+  const costs = n("fuel")
+    + n("maintenance")
+    + n("insurance")
+    + n("other");
+
+  const surplus = benefit - costs;
+
+  const cashSurplus = cashBenefit - costs;
+
+  const depreciation = (price - rest) / years;
+
+  const cashflow = cashSurplus - payment;
+
+  const profit = surplus - depreciation
+    - loan * interest;
+
+  const averageCapital = (price + rest) / 2;
+
+  const roi = (surplus - depreciation)
+    / averageCapital * 100;
+
+  const lifetime = cashSurplus * years
+    - payment * loanYears
+    - equity + rest;
+
+  out("loan", loan);
+  out("payment", payment);
+  out("monthly", payment / 12);
+  out("totalInterest", totalInterest);
+  out("benefit", benefit);
+  out("costs", costs);
+  out("depreciation", depreciation);
+  out("surplus", surplus);
+  out("cashflow", cashflow);
+  out("profit", profit);
+  out("lifetime", lifetime);
+
+  if (loan > 0 && loanYears >= years) {
+    txt("afterLoan", "Keine Restlaufzeit");
+  } else {
+    out("afterLoan", cashSurplus);
+  }
+
+  txt("roi", roi.toFixed(2).replace(".", ",") + " %");
+
+  if (cashSurplus > 0) {
+    txt("payback",
+      (price / cashSurplus).toFixed(1)
+      .replace(".", ",") + " Jahre");
+  } else {
+    txt("payback", "Keine Amortisation");
+  }
+
+  if (cashflow >= 0 && lifetime > 0 && profit > 0) {
+
+    rating.textContent =
+      "✓ Investition erscheint wirtschaftlich";
+
+    rating.style.background = "#23482c";
+    rating.style.color = "#a4d65e";
+
+  } else if (lifetime > 0) {
+
+    rating.textContent =
+      "⚠ Finanzierung oder Wirtschaftlichkeit prüfen";
+
+    rating.style.background = "#493d20";
+    rating.style.color = "#ffd166";
+
+  } else {
+
+    rating.textContent =
+      "✕ Investition unter diesen Annahmen kritisch";
+
+    rating.style.background = "#482525";
+    rating.style.color = "#ff9999";
+  }
+}
+
+document.querySelectorAll("input").forEach(input => {
+  input.addEventListener("input", calculate);
+});
+
+document.getElementById("calculator")
+.addEventListener("reset", () => {
+  setTimeout(calculate, 0);
+});
+
+calculate();
+
+</script>
+
+</body>
+</html>
+
