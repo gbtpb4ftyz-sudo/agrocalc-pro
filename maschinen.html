@@ -1,1 +1,387 @@
 
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#142b22">
+<title>Maschinenkalkulation | AgroCalc PRO</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #101914;
+  color: white;
+  font-family: -apple-system, Arial, sans-serif;
+}
+header {
+  padding: 25px 20px;
+  background: #142b22;
+  border-bottom: 3px solid #a4d65e;
+}
+h1 {
+  margin: 15px 0 0;
+  font-size: 30px;
+}
+h1 span {
+  color: #a4d65e;
+}
+header p {
+  color: #aab9af;
+}
+a {
+  color: #a4d65e;
+  text-decoration: none;
+}
+main {
+  padding: 20px;
+  max-width: 800px;
+  margin: auto;
+}
+.card {
+  background: #1c2c23;
+  border: 1px solid #34483b;
+  border-radius: 16px;
+  padding: 20px;
+  margin-bottom: 18px;
+}
+h2 {
+  font-size: 20px;
+  margin-top: 0;
+  color: #a4d65e;
+}
+label {
+  display: block;
+  font-size: 14px;
+  color: #c3d0c7;
+  margin: 15px 0 7px;
+}
+input {
+  width: 100%;
+  padding: 14px;
+  background: #101914;
+  border: 1px solid #405647;
+  border-radius: 10px;
+  color: white;
+  font-size: 16px;
+}
+input:focus {
+  outline: 1px solid #a4d65e;
+}
+.result {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 15px 0;
+  border-bottom: 1px solid #34483b;
+}
+.result strong {
+  text-align: right;
+}
+.highlight {
+  background: #142b22;
+  border: 1px solid #a4d65e;
+  padding: 20px;
+  border-radius: 12px;
+  text-align: center;
+  margin-top: 20px;
+}
+.highlight small {
+  color: #aab9af;
+}
+.big {
+  font-size: 36px;
+  font-weight: bold;
+  color: #a4d65e;
+  margin: 10px 0;
+}
+button {
+  width: 100%;
+  padding: 16px;
+  background: #a4d65e;
+  color: #101914;
+  border: none;
+  border-radius: 10px;
+  font-size: 16px;
+  font-weight: bold;
+  margin-top: 15px;
+}
+.note {
+  color: #aab9af;
+  font-size: 13px;
+  line-height: 1.5;
+}
+#error {
+  color: #ffaaaa;
+}
+footer {
+  text-align: center;
+  color: #aab9af;
+  font-size: 12px;
+  padding: 25px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <a href="index.html">← Dashboard</a>
+  <h1>AgroCalc <span>PRO</span></h1>
+  <p>Maschinenkalkulation</p>
+</header>
+
+<main>
+
+<form id="calculator">
+
+<div class="card">
+  <h2>01 – Maschinendaten</h2>
+
+  <label>Maschinenbezeichnung</label>
+  <input type="text" id="name"
+  placeholder="z. B. Fendt 724 Vario">
+
+  <label>Kaufpreis netto (€)</label>
+  <input type="number" id="price"
+  min="0" value="180000">
+
+  <label>Voraussichtlicher Restwert (€)</label>
+  <input type="number" id="rest"
+  min="0" value="80000">
+
+  <label>Nutzungsdauer (Jahre)</label>
+  <input type="number" id="years"
+  min="1" value="5">
+
+  <label>Betriebsstunden pro Jahr</label>
+  <input type="number" id="hours"
+  min="1" value="1000">
+
+  <label>Kalkulatorischer Zinssatz (%)</label>
+  <input type="number" id="interest"
+  min="0" step="0.1" value="4">
+</div>
+
+<div class="card">
+  <h2>02 – Jährliche Fixkosten</h2>
+
+  <label>Versicherung (€ / Jahr)</label>
+  <input type="number" id="insurance"
+  min="0" value="1500">
+
+  <label>Unterbringung und sonstige Fixkosten (€ / Jahr)</label>
+  <input type="number" id="other"
+  min="0" value="500">
+</div>
+
+<div class="card">
+  <h2>03 – Betriebskosten</h2>
+
+  <label>Dieselverbrauch (Liter / Stunde)</label>
+  <input type="number" id="diesel"
+  min="0" step="0.1" value="15">
+
+  <label>Dieselpreis netto (€ / Liter)</label>
+  <input type="number" id="fuelprice"
+  min="0" step="0.01" value="1.50">
+
+  <label>Wartung und Reparaturen (€ / Stunde)</label>
+  <input type="number" id="repair"
+  min="0" step="0.1" value="5">
+
+  <label>Verschleiß und sonstige Kosten (€ / Stunde)</label>
+  <input type="number" id="wear"
+  min="0" step="0.1" value="2">
+
+  <label>Fahrerkosten inklusive Lohnnebenkosten (€ / Stunde)</label>
+  <input type="number" id="driver"
+  min="0" step="0.1" value="28">
+</div>
+
+<div class="card">
+  <h2>04 – Wirtschaftliche Auswertung</h2>
+
+  <p id="error"></p>
+
+  <div class="result">
+    <span>Abschreibung / Jahr</span>
+    <strong id="depreciation">–</strong>
+  </div>
+
+  <div class="result">
+    <span>Kalkulatorische Zinsen / Jahr</span>
+    <strong id="capital">–</strong>
+  </div>
+
+  <div class="result">
+    <span>Fixkosten / Jahr</span>
+    <strong id="fixed">–</strong>
+  </div>
+
+  <div class="result">
+    <span>Fixkosten / Stunde</span>
+    <strong id="fixedhour">–</strong>
+  </div>
+
+  <div class="result">
+    <span>Dieselkosten / Stunde</span>
+    <strong id="fuelcost">–</strong>
+  </div>
+
+  <div class="result">
+    <span>Variable Kosten ohne Fahrer / Stunde</span>
+    <strong id="variable">–</strong>
+  </div>
+
+  <div class="result">
+    <span>Gesamtkosten ohne Fahrer / Jahr</span>
+    <strong id="annual">–</strong>
+  </div>
+
+  <div class="highlight">
+    <small>Maschinenkosten ohne Fahrer</small>
+    <div class="big" id="machine">–</div>
+    <small>pro Betriebsstunde</small>
+  </div>
+
+  <div class="highlight">
+    <small>Gesamtkosten inklusive Fahrer</small>
+    <div class="big" id="total">–</div>
+    <small>pro Betriebsstunde</small>
+  </div>
+
+  <div class="result">
+    <span>Gesamtkosten inklusive Fahrer / Jahr</span>
+    <strong id="annualtotal">–</strong>
+  </div>
+
+  <p class="note">
+    Alle Ergebnisse verstehen sich netto.
+    Die Berechnung erfolgt auf Basis einer
+    linearen Abschreibung und des
+    durchschnittlich gebundenen Kapitals.
+  </p>
+
+  <button type="button" onclick="calculate()">
+    Kalkulation aktualisieren
+  </button>
+
+  <button type="reset">
+    Eingaben zurücksetzen
+  </button>
+
+</div>
+
+</form>
+</main>
+
+<footer>
+  AgroCalc PRO – Landtechnik. Kosten. Wirtschaftlichkeit.
+</footer>
+
+<script>
+
+function number(id) {
+  return Number(document.getElementById(id).value);
+}
+
+function euro(value) {
+  return value.toLocaleString("de-DE", {
+    style: "currency",
+    currency: "EUR"
+  });
+}
+
+function output(id, value) {
+  document.getElementById(id).textContent = euro(value);
+}
+
+function calculate() {
+
+  const price = number("price");
+  const rest = number("rest");
+  const years = number("years");
+  const hours = number("hours");
+  const interest = number("interest") / 100;
+  const insurance = number("insurance");
+  const other = number("other");
+  const diesel = number("diesel");
+  const fuelprice = number("fuelprice");
+  const repair = number("repair");
+  const wear = number("wear");
+  const driver = number("driver");
+
+  const error = document.getElementById("error");
+
+  if (!document.getElementById("calculator").checkValidity()
+      || years <= 0 || hours <= 0 || rest > price) {
+
+    error.textContent =
+      "Bitte Eingaben prüfen. Nutzungsdauer und Stunden müssen positiv sein. Der Restwert darf den Kaufpreis nicht überschreiten.";
+
+    ["depreciation", "capital", "fixed",
+    "fixedhour", "fuelcost", "variable",
+    "annual", "machine", "total",
+    "annualtotal"].forEach(id => {
+      document.getElementById(id).textContent = "–";
+    });
+
+    return;
+  }
+
+  error.textContent = "";
+
+  const depreciation = (price - rest) / years;
+
+  const capital = ((price + rest) / 2) * interest;
+
+  const fixed = depreciation + capital
+    + insurance + other;
+
+  const fixedhour = fixed / hours;
+
+  const fuelcost = diesel * fuelprice;
+
+  const variable = fuelcost + repair + wear;
+
+  const machine = fixedhour + variable;
+
+  const total = machine + driver;
+
+  const annual = machine * hours;
+
+  const annualtotal = total * hours;
+
+  output("depreciation", depreciation);
+  output("capital", capital);
+  output("fixed", fixed);
+  output("fixedhour", fixedhour);
+  output("fuelcost", fuelcost);
+  output("variable", variable);
+  output("annual", annual);
+  output("machine", machine);
+  output("total", total);
+  output("annualtotal", annualtotal);
+
+}
+
+document.querySelectorAll("input").forEach(input => {
+  input.addEventListener("input", calculate);
+});
+
+document.getElementById("calculator")
+.addEventListener("reset", () => {
+  setTimeout(calculate, 0);
+});
+
+calculate();
+
+</script>
+
+</body>
+</html>
+
