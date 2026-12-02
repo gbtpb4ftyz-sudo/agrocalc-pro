@@ -1,1 +1,12 @@
-
+{
+  "name": "AgroCalc Pro",
+  "short_name": "AgroCalc Pro",
+  "description": "Landmaschinen kalkulieren und Wirtschaftlichkeit berechnen",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#166534",
+  "lang": "de"
+}
