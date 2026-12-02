@@ -382,7 +382,16 @@ document.getElementById("calculator")
 });
 
 calculate();
+function exportPDF() {
+  calculate();
 
+  if (document.getElementById("error").textContent) {
+    alert("Bitte zuerst die Eingaben überprüfen.");
+    return;
+  }
+
+  window.print();
+}
 </script>
 <script src="speicher.js"></script>
 </body>
