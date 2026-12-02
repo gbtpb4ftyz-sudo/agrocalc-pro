@@ -728,3 +728,302 @@
   }
 
 })();
+
+(function () {
+
+  "use strict";
+
+  function init() {
+
+    const page = location.pathname.split("/").pop();
+
+    if (page !== "vergleich.html") return;
+
+    const main = document.querySelector("main");
+
+    if (!main) return;
+
+    let records = [];
+
+    try {
+
+      records = JSON.parse(
+        localStorage.getItem("agrocalc_records_v1") || "[]"
+      ).filter(record =>
+        record.type === "maschinen"
+        && record.data
+        && record.summary
+      );
+
+    } catch (error) {
+
+      records = [];
+    }
+
+    const card = document.createElement("div");
+
+    card.className = "card";
+
+    const heading = document.createElement("h2");
+
+    heading.textContent = "Gespeicherte Maschine übernehmen";
+
+    card.appendChild(heading);
+
+    function createSelect() {
+
+      const select = document.createElement("select");
+
+      select.style.cssText =
+        "width:100%;padding:14px;"
+        + "background:#101914;color:white;"
+        + "border:1px solid #405647;"
+        + "border-radius:10px;font-size:16px;";
+
+      card.appendChild(select);
+
+      return select;
+    }
+
+    function addOption(select, value, label) {
+
+      const option = document.createElement("option");
+
+      option.value = value;
+      option.textContent = label;
+
+      select.appendChild(option);
+    }
+
+    const machineLabel = document.createElement("label");
+
+    machineLabel.textContent = "Gespeicherte Maschine";
+
+    card.appendChild(machineLabel);
+
+    const select = createSelect();
+
+    addOption(select, "", records.length
+      ? "Maschine auswählen"
+      : "Keine Maschinen gespeichert");
+
+    records.forEach(record => {
+
+      addOption(select, record.id, record.name);
+    });
+
+    const targetLabel = document.createElement("label");
+
+    targetLabel.textContent = "Übernehmen als";
+
+    card.appendChild(targetLabel);
+
+    const target = createSelect();
+
+    addOption(target, "new", "Neumaschine");
+
+    addOption(target, "used", "Gebrauchtmaschine");
+
+    const preview = document.createElement("p");
+
+    preview.style.cssText =
+      "color:#aab9af;line-height:1.8;"
+      + "white-space:pre-line;";
+
+    card.appendChild(preview);
+
+    const button = document.createElement("button");
+
+    button.type = "button";
+
+    button.textContent = "Vergleichsdaten übernehmen";
+
+    button.disabled = true;
+
+    button.style.opacity = "0.5";
+
+    card.appendChild(button);
+
+    const status = document.createElement("p");
+
+    status.style.color = "#a4d65e";
+
+    card.appendChild(status);
+
+    function selectedRecord() {
+
+      return records.find(record =>
+        record.id === select.value
+      );
+    }
+
+    function getValues(record) {
+
+      const d = record.data;
+
+      const values = {
+
+        Price: Number(d.price),
+
+        Rest: Number(d.rest),
+
+        Diesel: Number(d.diesel),
+
+        Repair: Number(d.repair)
+          + Number(d.wear),
+
+        Fixed: Number(d.insurance)
+          + Number(d.other)
+      };
+
+      if (!Object.values(values).every(value =>
+        Number.isFinite(value) && value >= 0
+      )) return null;
+
+      if (values.Rest > values.Price) return null;
+
+      return values;
+    }
+
+    function euro(value) {
+
+      return Number(value).toLocaleString("de-DE", {
+        style: "currency",
+        currency: "EUR"
+      });
+    }
+
+    function updatePreview() {
+
+      const record = selectedRecord();
+
+      const values = record
+        ? getValues(record)
+        : null;
+
+      status.textContent = "";
+
+      button.disabled = !values;
+
+      button.style.opacity = values ? "1" : "0.5";
+
+      if (!values) {
+
+        preview.textContent = "";
+
+        return;
+      }
+
+      preview.textContent =
+        "Kaufpreis: "
+        + euro(values.Price) + "\n"
+        + "Restwert: "
+        + euro(values.Rest) + "\n"
+        + "Dieselverbrauch: "
+        + values.Diesel + " l / h\n"
+        + "Reparatur und Verschleiß: "
+        + euro(values.Repair) + " / h\n"
+        + "Fixkosten: "
+        + euro(values.Fixed) + " / Jahr\n"
+        + "Gespeicherte Nutzungsdauer: "
+        + record.data.years + " Jahre";
+    }
+
+    select.addEventListener("change", updatePreview);
+
+    target.addEventListener("change", updatePreview);
+
+    button.addEventListener("click", () => {
+
+      const record = selectedRecord();
+
+      if (!record) return;
+
+      const values = getValues(record);
+
+      if (!values) return;
+
+      const prefix = target.value;
+
+      if (!["new", "used"].includes(prefix)) return;
+
+      const label = prefix === "new"
+        ? "Neumaschine"
+        : "Gebrauchtmaschine";
+
+      if (!confirm(
+        record.name + " als " + label
+        + " übernehmen?"
+      )) return;
+
+      Object.entries(values).forEach(([key, value]) => {
+
+        const field = document.getElementById(
+          prefix + key
+        );
+
+        if (field) {
+
+          field.value = Number(value.toFixed(2));
+        }
+      });
+
+      const name = document.getElementById(
+        prefix + "Name"
+      );
+
+      if (name) {
+
+        name.value = record.name;
+      }
+
+      const active = document.getElementById(
+        prefix + "Active"
+      );
+
+      if (active) {
+
+        active.checked = true;
+
+        active.dispatchEvent(
+          new Event("change", {bubbles: true})
+        );
+      }
+
+      if (typeof window.calculate === "function") {
+
+        window.calculate();
+      }
+
+      status.textContent =
+        "✓ Daten übernommen: " + record.name
+        + ". Bitte Restwert und Finanzierung prüfen.";
+    });
+
+    const note = document.createElement("p");
+
+    note.className = "note";
+
+    note.textContent =
+      "Vergleichszeitraum, Jahresstunden, "
+      + "Dieselpreis, Fahrerkosten und Finanzierung "
+      + "bleiben unverändert. Der Restwert muss "
+      + "zum gewählten Vergleichszeitraum passen.";
+
+    card.appendChild(note);
+
+    main.prepend(card);
+  }
+
+  if (document.readyState === "loading") {
+
+    document.addEventListener(
+      "DOMContentLoaded", init
+    );
+
+  } else {
+
+    init();
+  }
+
+})();
