@@ -197,6 +197,12 @@ footer {
   <img src="Logo.PNG" alt="AgroCalc PRO"
 style="width:160px; display:block; margin-top:15px; margin-bottom:10px;">
   <p>Maschinenkalkulation</p>
+<p id="datum" style="font-size:12px;"></p>
+
+<script>
+document.getElementById("datum").textContent =
+  "Erstellt am: " + new Date().toLocaleDateString("de-DE");
+</script>
 </header>
 
 <main>
