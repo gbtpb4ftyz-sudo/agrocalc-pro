@@ -244,3 +244,226 @@
 
 })();
 
+
+(function () {
+
+  "use strict";
+
+  function init() {
+
+    const page = location.pathname.split("/").pop();
+
+    if (page !== "betriebsstunden.html") return;
+
+    const main = document.querySelector("main");
+
+    if (!main) return;
+
+    let records = [];
+
+    try {
+
+      records = JSON.parse(
+        localStorage.getItem("agrocalc_records_v1") || "[]"
+      ).filter(record =>
+        record.type === "maschinen"
+        && record.data
+        && record.summary
+      );
+
+    } catch (error) {
+
+      records = [];
+    }
+
+    const card = document.createElement("div");
+
+    card.className = "card";
+
+    const heading = document.createElement("h2");
+
+    heading.textContent = "Gespeicherte Maschine übernehmen";
+
+    card.appendChild(heading);
+
+    const select = document.createElement("select");
+
+    select.style.cssText =
+      "width:100%;padding:14px;"
+      + "background:#101914;color:white;"
+      + "border:1px solid #405647;"
+      + "border-radius:10px;font-size:16px;";
+
+    const placeholder = document.createElement("option");
+
+    placeholder.value = "";
+
+    placeholder.textContent = records.length
+      ? "Maschine auswählen"
+      : "Keine Maschinen gespeichert";
+
+    select.appendChild(placeholder);
+
+    records.forEach(record => {
+
+      const option = document.createElement("option");
+
+      option.value = record.id;
+
+      option.textContent = record.name;
+
+      select.appendChild(option);
+    });
+
+    card.appendChild(select);
+
+    const preview = document.createElement("p");
+
+    preview.style.cssText =
+      "color:#aab9af;line-height:1.8;"
+      + "white-space:pre-line;";
+
+    card.appendChild(preview);
+
+    const button = document.createElement("button");
+
+    button.type = "button";
+
+    button.textContent = "Maschinendaten übernehmen";
+
+    button.disabled = true;
+
+    button.style.opacity = "0.5";
+
+    card.appendChild(button);
+
+    const status = document.createElement("p");
+
+    status.style.color = "#a4d65e";
+
+    card.appendChild(status);
+
+    const note = document.createElement("p");
+
+    note.className = "note";
+
+    note.textContent =
+      "Die Kosten der Vergleichsalternative "
+      + "bleiben unverändert.";
+
+    card.appendChild(note);
+
+    function selectedRecord() {
+
+      return records.find(record =>
+        record.id === select.value
+      );
+    }
+
+    function euro(value) {
+
+      return Number(value).toLocaleString("de-DE", {
+        style: "currency",
+        currency: "EUR"
+      });
+    }
+
+    select.addEventListener("change", () => {
+
+      const record = selectedRecord();
+
+      status.textContent = "";
+
+      button.disabled = !record;
+
+      button.style.opacity = record ? "1" : "0.5";
+
+      if (!record) {
+
+        preview.textContent = "";
+
+        return;
+      }
+
+      preview.textContent =
+        "Kaufpreis: "
+        + euro(record.data.price) + "\n"
+        + "Restwert: "
+        + euro(record.data.rest) + "\n"
+        + "Nutzungsdauer: "
+        + record.data.years + " Jahre\n"
+        + "Betriebsstunden: "
+        + record.data.hours + " h / Jahr\n"
+        + "Gesamtkosten: "
+        + euro(record.summary.hourCost) + " / h";
+    });
+
+    button.addEventListener("click", () => {
+
+      const record = selectedRecord();
+
+      if (!record) return;
+
+      if (!confirm(
+        "Gespeicherte Maschinendaten übernehmen?"
+      )) return;
+
+      const ids = [
+        "price",
+        "rest",
+        "years",
+        "hours",
+        "interest",
+        "insurance",
+        "other",
+        "diesel",
+        "fuelprice",
+        "repair",
+        "wear",
+        "driver"
+      ];
+
+      ids.forEach(id => {
+
+        const field = document.getElementById(id);
+
+        if (field
+            && Object.prototype.hasOwnProperty.call(
+              record.data, id
+            )) {
+
+          field.value = record.data[id];
+        }
+      });
+
+      const name = document.getElementById("name");
+
+      if (name) {
+
+        name.value = record.name;
+      }
+
+      if (typeof window.calculate === "function") {
+
+        window.calculate();
+      }
+
+      status.textContent =
+        "✓ Daten übernommen: " + record.name;
+    });
+
+    main.prepend(card);
+  }
+
+  if (document.readyState === "loading") {
+
+    document.addEventListener(
+      "DOMContentLoaded", init
+    );
+
+  } else {
+
+    init();
+  }
+
+})();
