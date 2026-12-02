@@ -467,3 +467,264 @@
   }
 
 })();
+
+(function () {
+
+  "use strict";
+
+  function init() {
+
+    const page = location.pathname.split("/").pop();
+
+    if (page !== "investition.html") return;
+
+    const main = document.querySelector("main");
+
+    if (!main) return;
+
+    let records = [];
+
+    try {
+
+      records = JSON.parse(
+        localStorage.getItem("agrocalc_records_v1") || "[]"
+      ).filter(record =>
+        record.type === "maschinen"
+        && record.data
+        && record.summary
+      );
+
+    } catch (error) {
+
+      records = [];
+    }
+
+    const card = document.createElement("div");
+
+    card.className = "card";
+
+    const heading = document.createElement("h2");
+
+    heading.textContent = "Gespeicherte Maschine übernehmen";
+
+    card.appendChild(heading);
+
+    const select = document.createElement("select");
+
+    select.style.cssText =
+      "width:100%;padding:14px;"
+      + "background:#101914;color:white;"
+      + "border:1px solid #405647;"
+      + "border-radius:10px;font-size:16px;";
+
+    const placeholder = document.createElement("option");
+
+    placeholder.value = "";
+
+    placeholder.textContent = records.length
+      ? "Maschine auswählen"
+      : "Keine Maschinen gespeichert";
+
+    select.appendChild(placeholder);
+
+    records.forEach(record => {
+
+      const option = document.createElement("option");
+
+      option.value = record.id;
+
+      option.textContent = record.name;
+
+      select.appendChild(option);
+    });
+
+    card.appendChild(select);
+
+    const preview = document.createElement("p");
+
+    preview.style.cssText =
+      "color:#aab9af;line-height:1.8;"
+      + "white-space:pre-line;";
+
+    card.appendChild(preview);
+
+    const button = document.createElement("button");
+
+    button.type = "button";
+
+    button.textContent = "Investitionsdaten übernehmen";
+
+    button.disabled = true;
+
+    button.style.opacity = "0.5";
+
+    card.appendChild(button);
+
+    const status = document.createElement("p");
+
+    status.style.color = "#a4d65e";
+
+    card.appendChild(status);
+
+    function selectedRecord() {
+
+      return records.find(record =>
+        record.id === select.value
+      );
+    }
+
+    function getValues(record) {
+
+      const d = record.data;
+
+      const hours = Number(d.hours);
+
+      const values = {
+
+        price: Number(d.price),
+
+        rest: Number(d.rest),
+
+        years: Number(d.years),
+
+        fuel: Number(d.diesel)
+          * Number(d.fuelprice) * hours,
+
+        maintenance: (
+          Number(d.repair) + Number(d.wear)
+        ) * hours,
+
+        insurance: Number(d.insurance),
+
+        other: Number(d.other)
+      };
+
+      if (!Object.values(values).every(value =>
+        Number.isFinite(value) && value >= 0
+      )) return null;
+
+      if (hours <= 0
+          || values.years <= 0
+          || values.rest > values.price) {
+
+        return null;
+      }
+
+      return values;
+    }
+
+    function euro(value) {
+
+      return Number(value).toLocaleString("de-DE", {
+        style: "currency",
+        currency: "EUR"
+      });
+    }
+
+    select.addEventListener("change", () => {
+
+      const record = selectedRecord();
+
+      const values = record
+        ? getValues(record)
+        : null;
+
+      status.textContent = "";
+
+      button.disabled = !values;
+
+      button.style.opacity = values ? "1" : "0.5";
+
+      if (!values) {
+
+        preview.textContent = "";
+
+        return;
+      }
+
+      preview.textContent =
+        "Kaufpreis: "
+        + euro(values.price) + "\n"
+        + "Restwert: "
+        + euro(values.rest) + "\n"
+        + "Nutzungsdauer: "
+        + values.years + " Jahre\n"
+        + "Dieselkosten / Jahr: "
+        + euro(values.fuel) + "\n"
+        + "Wartung und Verschleiß / Jahr: "
+        + euro(values.maintenance) + "\n"
+        + "Versicherung / Jahr: "
+        + euro(values.insurance) + "\n"
+        + "Sonstige Fixkosten / Jahr: "
+        + euro(values.other);
+    });
+
+    button.addEventListener("click", () => {
+
+      const record = selectedRecord();
+
+      if (!record) return;
+
+      const values = getValues(record);
+
+      if (!values) return;
+
+      if (!confirm(
+        "Anschaffungskosten und Betriebskosten "
+        + "der gespeicherten Maschine übernehmen?"
+      )) return;
+
+      Object.entries(values).forEach(([id, value]) => {
+
+        const field = document.getElementById(id);
+
+        if (field) {
+
+          field.value = Number(value.toFixed(2));
+        }
+      });
+
+      const name = document.getElementById("name");
+
+      if (name) {
+
+        name.value = record.name;
+      }
+
+      if (typeof window.calculate === "function") {
+
+        window.calculate();
+      }
+
+      status.textContent =
+        "✓ Daten übernommen: " + record.name
+        + ". Bitte Finanzierung und Personalkosten prüfen.";
+    });
+
+    const note = document.createElement("p");
+
+    note.className = "note";
+
+    note.textContent =
+      "Finanzierung, Einnahmen, Einsparungen "
+      + "und Personalkosten bleiben unverändert. "
+      + "Die Betriebskosten werden anhand der "
+      + "gespeicherten Jahresstunden berechnet.";
+
+    card.appendChild(note);
+
+    main.prepend(card);
+  }
+
+  if (document.readyState === "loading") {
+
+    document.addEventListener(
+      "DOMContentLoaded", init
+    );
+
+  } else {
+
+    init();
+  }
+
+})();
