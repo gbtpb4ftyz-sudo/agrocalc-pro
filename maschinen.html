@@ -457,11 +457,81 @@ function exportPDF() {
   calculate();
 
   if (document.getElementById("error").textContent) {
-    alert("Bitte zuerst die Eingaben überprüfen.");
+    alert("Bitte Eingaben überprüfen.");
     return;
   }
 
-  window.print();
+  if (!window.jspdf) {
+    alert("PDF-Bibliothek konnte nicht geladen werden.");
+    return;
+  }
+
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF();
+
+  doc.setFillColor(20, 43, 34);
+  doc.rect(0, 0, 210, 35, "F");
+
+  doc.setTextColor(255, 255, 255);
+  doc.setFontSize(24);
+  doc.text("AgroCalc PRO", 15, 16);
+
+  doc.setFontSize(11);
+  doc.text("Maschinenkalkulation", 15, 25);
+
+  doc.setTextColor(20, 43, 34);
+  doc.setFontSize(10);
+  doc.text(
+    "Erstellt am: " +
+    new Date().toLocaleDateString("de-DE"),
+    15, 45
+  );
+
+  let y = 55;
+
+  document.querySelectorAll(".card").forEach(card => {
+    const heading = card.querySelector("h2");
+
+    doc.setFontSize(12);
+    doc.setFont("helvetica", "bold");
+    doc.text(heading.textContent, 15, y);
+    y += 7;
+
+    doc.setFontSize(9);
+    doc.setFont("helvetica", "normal");
+
+    card.querySelectorAll("label").forEach(label => {
+      const input = label.nextElementSibling;
+
+      doc.text(label.textContent, 15, y);
+      doc.text(input.value || "-", 195, y, {
+        align: "right"
+      });
+      y += 6;
+    });
+
+    card.querySelectorAll(".result").forEach(row => {
+      doc.text(row.querySelector("span").textContent, 15, y);
+      doc.text(row.querySelector("strong").textContent, 195, y, {
+        align: "right"
+      });
+      y += 6;
+    });
+
+    card.querySelectorAll(".highlight").forEach(row => {
+      doc.setFont("helvetica", "bold");
+      doc.text(row.querySelector("small").textContent, 15, y);
+      doc.text(row.querySelector(".big").textContent + "/h", 195, y, {
+        align: "right"
+      });
+      doc.setFont("helvetica", "normal");
+      y += 7;
+    });
+
+    y += 5;
+  });
+
+  doc.save("AgroCalc-Maschinenkalkulation.pdf");
 }
 </script>
 <script src="speicher.js"></script>
