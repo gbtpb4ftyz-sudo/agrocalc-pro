@@ -96,6 +96,14 @@ main {
     <p>Gespeicherte Kalkulationen verwalten</p>
   </div>
 </main>
-
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js")
+      .then(() => console.log("AgroCalc Pro Offline bereit"))
+      .catch(error => console.error(error));
+  });
+}
+</script>
 </body>
 </html>
