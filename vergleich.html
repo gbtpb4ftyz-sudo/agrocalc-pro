@@ -1,1 +1,863 @@
 
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#142b22">
+<title>Maschinenvergleich | AgroCalc PRO</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #101914;
+  color: white;
+  font-family: -apple-system, Arial, sans-serif;
+}
+header {
+  padding: 25px 20px;
+  background: #142b22;
+  border-bottom: 3px solid #a4d65e;
+}
+header a {
+  color: #a4d65e;
+  text-decoration: none;
+}
+h1 {
+  margin: 15px 0 0;
+  font-size: 30px;
+}
+h1 span {
+  color: #a4d65e;
+}
+header p {
+  color: #aab9af;
+}
+main {
+  padding: 20px;
+  max-width: 900px;
+  margin: auto;
+}
+.card {
+  background: #1c2c23;
+  border: 1px solid #34483b;
+  border-radius: 16px;
+  padding: 20px;
+  margin-bottom: 18px;
+}
+h2 {
+  font-size: 20px;
+  color: #a4d65e;
+  margin-top: 0;
+}
+label {
+  display: block;
+  font-size: 14px;
+  color: #c3d0c7;
+  margin: 15px 0 7px;
+}
+input {
+  width: 100%;
+  padding: 14px;
+  background: #101914;
+  border: 1px solid #405647;
+  border-radius: 10px;
+  color: white;
+  font-size: 16px;
+}
+input:focus {
+  outline: 1px solid #a4d65e;
+}
+input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  accent-color: #a4d65e;
+}
+.toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+.result {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 15px 0;
+  border-bottom: 1px solid #34483b;
+}
+.result strong {
+  text-align: right;
+}
+.highlight {
+  background: #142b22;
+  border: 1px solid #a4d65e;
+  border-radius: 12px;
+  padding: 20px;
+  margin-top: 20px;
+  text-align: center;
+}
+.big {
+  font-size: 30px;
+  font-weight: bold;
+  color: #a4d65e;
+  margin: 10px 0;
+  overflow-wrap: anywhere;
+}
+small {
+  color: #aab9af;
+}
+button {
+  width: 100%;
+  padding: 16px;
+  margin-top: 15px;
+  border: none;
+  border-radius: 10px;
+  background: #a4d65e;
+  color: #101914;
+  font-size: 16px;
+  font-weight: bold;
+}
+.note {
+  color: #aab9af;
+  font-size: 13px;
+  line-height: 1.6;
+}
+#error {
+  color: #ff9999;
+}
+.bar {
+  height: 16px;
+  background: #34483b;
+  border-radius: 8px;
+  overflow: hidden;
+  margin: 10px 0 15px;
+}
+.barfill {
+  height: 100%;
+  background: #829589;
+  border-radius: 8px;
+  transition: width 0.3s;
+}
+.winner {
+  border: 1px solid #a4d65e !important;
+  background: #203b28 !important;
+}
+.compare-item {
+  padding: 15px;
+  border: 1px solid #34483b;
+  border-radius: 12px;
+  margin-top: 15px;
+  background: #142019;
+}
+.compare-item h3 {
+  margin-top: 0;
+  overflow-wrap: anywhere;
+}
+footer {
+  padding: 25px;
+  text-align: center;
+  font-size: 12px;
+  color: #aab9af;
+}
+fieldset {
+  border: none;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+fieldset:disabled {
+  opacity: 0.4;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <a href="index.html">← Dashboard</a>
+  <h1>AgroCalc <span>PRO</span></h1>
+  <p>Maschinenvergleich – Kauf, Miete und Leasing</p>
+</header>
+
+<main>
+
+<form id="calculator">
+
+<div class="card">
+  <h2>01 – Allgemeine Angaben</h2>
+
+  <label>Vergleichsbezeichnung</label>
+  <input type="text" id="comparisonName"
+  placeholder="z. B. Schlepper 180–200 PS">
+
+  <label>Vergleichszeitraum (Jahre)</label>
+  <input type="number" id="years"
+  min="1" step="1" value="5" required>
+
+  <label>Betriebsstunden pro Jahr</label>
+  <input type="number" id="hours"
+  min="1" step="1" value="1000" required>
+
+  <label>Dieselpreis netto (€ / Liter)</label>
+  <input type="number" id="fuelprice"
+  min="0" step="0.01" value="1.50" required>
+
+  <label>Fahrerkosten (€ / Stunde)</label>
+  <input type="number" id="driver"
+  min="0" step="0.01" value="28" required>
+</div>
+
+<div class="card">
+  <h2>02 – Neumaschine kaufen</h2>
+
+  <label class="toggle">
+    <input type="checkbox" id="newActive" checked>
+    Variante berücksichtigen
+  </label>
+
+  <fieldset id="newFields">
+
+    <label>Hersteller und Modell</label>
+    <input type="text" id="newName"
+    value="Neumaschine">
+
+    <label>Kaufpreis netto (€)</label>
+    <input type="number" id="newPrice"
+    min="1" step="0.01" value="180000" required>
+
+    <label>Restwert am Ende des Vergleichs (€)</label>
+    <input type="number" id="newRest"
+    min="0" step="0.01" value="80000" required>
+
+    <label>Eigenkapital (€)</label>
+    <input type="number" id="newEquity"
+    min="0" step="0.01" value="30000" required>
+
+    <label>Kreditzinssatz (%)</label>
+    <input type="number" id="newInterest"
+    min="0" step="0.1" value="4" required>
+
+    <label>Kreditlaufzeit (Jahre)</label>
+    <input type="number" id="newLoanYears"
+    min="1" step="1" value="5" required>
+
+    <label>Dieselverbrauch (Liter / Stunde)</label>
+    <input type="number" id="newDiesel"
+    min="0" step="0.1" value="15" required>
+
+    <label>Wartung, Reparatur und Verschleiß (€ / Stunde)</label>
+    <input type="number" id="newRepair"
+    min="0" step="0.01" value="5" required>
+
+    <label>Versicherung und sonstige Fixkosten (€ / Jahr)</label>
+    <input type="number" id="newFixed"
+    min="0" step="0.01" value="1500" required>
+
+  </fieldset>
+</div>
+
+<div class="card">
+  <h2>03 – Gebrauchtmaschine kaufen</h2>
+
+  <label class="toggle">
+    <input type="checkbox" id="usedActive" checked>
+    Variante berücksichtigen
+  </label>
+
+  <fieldset id="usedFields">
+
+    <label>Hersteller und Modell</label>
+    <input type="text" id="usedName"
+    value="Gebrauchtmaschine">
+
+    <label>Kaufpreis netto (€)</label>
+    <input type="number" id="usedPrice"
+    min="1" step="0.01" value="100000" required>
+
+    <label>Restwert am Ende des Vergleichs (€)</label>
+    <input type="number" id="usedRest"
+    min="0" step="0.01" value="40000" required>
+
+    <label>Eigenkapital (€)</label>
+    <input type="number" id="usedEquity"
+    min="0" step="0.01" value="20000" required>
+
+    <label>Kreditzinssatz (%)</label>
+    <input type="number" id="usedInterest"
+    min="0" step="0.1" value="4" required>
+
+    <label>Kreditlaufzeit (Jahre)</label>
+    <input type="number" id="usedLoanYears"
+    min="1" step="1" value="5" required>
+
+    <label>Dieselverbrauch (Liter / Stunde)</label>
+    <input type="number" id="usedDiesel"
+    min="0" step="0.1" value="17" required>
+
+    <label>Wartung, Reparatur und Verschleiß (€ / Stunde)</label>
+    <input type="number" id="usedRepair"
+    min="0" step="0.01" value="12" required>
+
+    <label>Versicherung und sonstige Fixkosten (€ / Jahr)</label>
+    <input type="number" id="usedFixed"
+    min="0" step="0.01" value="1200" required>
+
+  </fieldset>
+</div>
+
+<div class="card">
+  <h2>04 – Maschine mieten</h2>
+
+  <label class="toggle">
+    <input type="checkbox" id="rentActive" checked>
+    Variante berücksichtigen
+  </label>
+
+  <fieldset id="rentFields">
+
+    <label>Hersteller und Modell</label>
+    <input type="text" id="rentName"
+    value="Mietmaschine">
+
+    <label>Mietpreis netto (€ / Stunde)</label>
+    <input type="number" id="rentPrice"
+    min="0" step="0.01" value="23.80" required>
+
+    <label>Jährliche Mindestabnahme (Stunden)</label>
+    <input type="number" id="rentMinimum"
+    min="0" step="1" value="1000" required>
+
+    <label>Dieselverbrauch (Liter / Stunde)</label>
+    <input type="number" id="rentDiesel"
+    min="0" step="0.1" value="15" required>
+
+    <label>Nicht enthaltene Wartungs- und Verschleißkosten (€ / Stunde)</label>
+    <input type="number" id="rentRepair"
+    min="0" step="0.01" value="0" required>
+
+    <label>Versicherung und sonstige Zusatzkosten (€ / Jahr)</label>
+    <input type="number" id="rentFixed"
+    min="0" step="0.01" value="0" required>
+
+  </fieldset>
+</div>
+
+<div class="card">
+  <h2>05 – Maschine leasen</h2>
+
+  <label class="toggle">
+    <input type="checkbox" id="leaseActive" checked>
+    Variante berücksichtigen
+  </label>
+
+  <fieldset id="leaseFields">
+
+    <label>Hersteller und Modell</label>
+    <input type="text" id="leaseName"
+    value="Leasingmaschine">
+
+    <label>Einmalige Sonderzahlung netto (€)</label>
+    <input type="number" id="leaseDeposit"
+    min="0" step="0.01" value="10000" required>
+
+    <label>Monatliche Leasingrate netto (€)</label>
+    <input type="number" id="leaseRate"
+    min="0" step="0.01" value="2200" required>
+
+    <label>Enthaltene Betriebsstunden pro Jahr</label>
+    <input type="number" id="leaseIncluded"
+    min="0" step="1" value="1000" required>
+
+    <label>Kosten je Mehrstunde (€)</label>
+    <input type="number" id="leaseExtra"
+    min="0" step="0.01" value="25" required>
+
+    <label>Dieselverbrauch (Liter / Stunde)</label>
+    <input type="number" id="leaseDiesel"
+    min="0" step="0.1" value="15" required>
+
+    <label>Nicht enthaltene Wartung und Verschleiß (€ / Stunde)</label>
+    <input type="number" id="leaseRepair"
+    min="0" step="0.01" value="5" required>
+
+    <label>Versicherung und sonstige Fixkosten (€ / Jahr)</label>
+    <input type="number" id="leaseFixed"
+    min="0" step="0.01" value="1500" required>
+
+    <label>Erwartete Rückgabekosten am Vertragsende (€)</label>
+    <input type="number" id="leaseReturn"
+    min="0" step="0.01" value="0" required>
+
+    <p class="note">
+      Die Leasinglaufzeit entspricht dem
+      gewählten Vergleichszeitraum.
+      Berechnet wird Leasing mit anschließender
+      Rückgabe, ohne Kaufoption.
+    </p>
+
+  </fieldset>
+</div>
+
+<div class="card">
+  <h2>06 – Vergleichsergebnis</h2>
+
+  <p id="error"></p>
+
+  <div class="result">
+    <span>Gesamte Betriebsstunden</span>
+    <strong id="totalHours">–</strong>
+  </div>
+
+  <div class="highlight">
+    <small>Günstigste Variante</small>
+    <div class="big" id="bestName">–</div>
+    <small>Gesamtkosten pro Betriebsstunde inkl. Fahrer</small>
+    <div class="big" id="bestHour">–</div>
+  </div>
+
+  <div id="results"></div>
+
+  <div class="highlight">
+    <small>Ersparnis gegenüber der teuersten Variante</small>
+    <div class="big" id="saving">–</div>
+    <small>über den gesamten Vergleichszeitraum</small>
+  </div>
+
+  <div class="result">
+    <span>Durchschnittliche Ersparnis pro Jahr</span>
+    <strong id="annualSaving">–</strong>
+  </div>
+
+  <p class="note">
+    Alle Angaben netto und vor Steuern.
+    Verglichen werden die Gesamtkosten
+    bei gleicher Arbeitsleistung.
+    Beim Kauf werden Wertverlust und tatsächliche
+    Kreditzinsen berücksichtigt.
+    Eigenkapitalzinsen, Abzinsung, Inflation
+    und ungeplante Ausfallzeiten sind nicht
+    enthalten. Bei einer längeren Kreditlaufzeit
+    wird die Restschuld am Ende des
+    Vergleichszeitraums ausgewiesen.
+    Wartungen, die bereits im Miet- oder
+    Leasingpreis enthalten sind, dürfen nicht
+    erneut eingetragen werden.
+  </p>
+
+  <button type="button" onclick="calculate()">
+    Maschinen vergleichen
+  </button>
+
+  <button type="reset">
+    Eingaben zurücksetzen
+  </button>
+
+</div>
+
+</form>
+</main>
+
+<footer>
+  AgroCalc PRO – Landtechnik. Kosten. Wirtschaftlichkeit.
+</footer>
+
+<script>
+
+function n(id) {
+  return Number(document.getElementById(id).value);
+}
+
+function value(id) {
+  return document.getElementById(id).value;
+}
+
+function active(id) {
+  return document.getElementById(id).checked;
+}
+
+function euro(amount) {
+  return amount.toLocaleString("de-DE", {
+    style: "currency",
+    currency: "EUR"
+  });
+}
+
+function number(amount) {
+  return amount.toLocaleString("de-DE", {
+    maximumFractionDigits: 1
+  });
+}
+
+function txt(id, content) {
+  document.getElementById(id).textContent = content;
+}
+
+function finance(loan, interest, loanYears, years) {
+
+  if (loan <= 0) {
+    return {
+      payment: 0,
+      interest: 0,
+      balance: 0
+    };
+  }
+
+  const payment = interest === 0
+    ? loan / loanYears
+    : loan * interest /
+      (1 - Math.pow(1 + interest, -loanYears));
+
+  let balance = loan;
+  let interestTotal = 0;
+
+  const periods = Math.min(years, loanYears);
+
+  for (let i = 0; i < periods; i++) {
+
+    const yearlyInterest = balance * interest;
+
+    interestTotal += yearlyInterest;
+
+    const repayment = payment - yearlyInterest;
+
+    balance = Math.max(0, balance - repayment);
+  }
+
+  return {
+    payment: payment,
+    interest: interestTotal,
+    balance: balance
+  };
+}
+
+function purchase(prefix, type, years, hours, fuelprice, driver) {
+
+  const price = n(prefix + "Price");
+  const rest = n(prefix + "Rest");
+  const equity = n(prefix + "Equity");
+  const interest = n(prefix + "Interest") / 100;
+  const loanYears = n(prefix + "LoanYears");
+
+  const loan = price - equity;
+
+  const credit = finance(
+    loan, interest, loanYears, years
+  );
+
+  const depreciation = price - rest;
+
+  const variable = n(prefix + "Diesel") * fuelprice
+    + n(prefix + "Repair");
+
+  const operation = variable * hours * years;
+
+  const fixed = n(prefix + "Fixed") * years;
+
+  const machineTotal = depreciation
+    + credit.interest
+    + operation
+    + fixed;
+
+  const total = machineTotal
+    + driver * hours * years;
+
+  return {
+    name: value(prefix + "Name").trim() || type,
+    type: type,
+    total: total,
+    machineTotal: machineTotal,
+    capitalCost: depreciation + credit.interest,
+    initial: equity,
+    payment: credit.payment,
+    interest: credit.interest,
+    balance: credit.balance,
+    purchase: true
+  };
+}
+
+function rental(years, hours, fuelprice, driver) {
+
+  const chargedHours = Math.max(
+    hours, n("rentMinimum")
+  );
+
+  const rentalCost = chargedHours
+    * n("rentPrice") * years;
+
+  const variable = n("rentDiesel") * fuelprice
+    + n("rentRepair");
+
+  const machineTotal = rentalCost
+    + variable * hours * years
+    + n("rentFixed") * years;
+
+  return {
+    name: value("rentName").trim() || "Miete",
+    type: "Miete",
+    total: machineTotal + driver * hours * years,
+    machineTotal: machineTotal,
+    capitalCost: rentalCost,
+    initial: 0,
+    purchase: false
+  };
+}
+
+function leasing(years, hours, fuelprice, driver) {
+
+  const extraHours = Math.max(
+    0, hours - n("leaseIncluded")
+  );
+
+  const leaseCost = n("leaseDeposit")
+    + n("leaseRate") * 12 * years
+    + extraHours * n("leaseExtra") * years
+    + n("leaseReturn");
+
+  const variable = n("leaseDiesel") * fuelprice
+    + n("leaseRepair");
+
+  const machineTotal = leaseCost
+    + variable * hours * years
+    + n("leaseFixed") * years;
+
+  return {
+    name: value("leaseName").trim() || "Leasing",
+    type: "Leasing",
+    total: machineTotal + driver * hours * years,
+    machineTotal: machineTotal,
+    capitalCost: leaseCost,
+    initial: n("leaseDeposit"),
+    purchase: false
+  };
+}
+
+function addRow(parent, label, content) {
+
+  const row = document.createElement("div");
+  row.className = "result";
+
+  const span = document.createElement("span");
+  span.textContent = label;
+
+  const strong = document.createElement("strong");
+  strong.textContent = content;
+
+  row.appendChild(span);
+  row.appendChild(strong);
+
+  parent.appendChild(row);
+}
+
+function calculate() {
+
+  ["new","used","rent","lease"].forEach(prefix => {
+    document.getElementById(prefix + "Fields")
+      .disabled = !active(prefix + "Active");
+  });
+
+  const years = n("years");
+  const hours = n("hours");
+  const fuelprice = n("fuelprice");
+  const driver = n("driver");
+
+  const resultBox = document.getElementById("results");
+
+  resultBox.replaceChildren();
+
+  const invalidPurchase = ["new","used"].some(prefix =>
+    active(prefix + "Active") &&
+    (
+      n(prefix + "Rest") > n(prefix + "Price") ||
+      n(prefix + "Equity") > n(prefix + "Price")
+    )
+  );
+
+  if (!document.getElementById("calculator").checkValidity()
+      || invalidPurchase) {
+
+    txt("error",
+      "Bitte Eingaben prüfen. Restwert und Eigenkapital dürfen den Kaufpreis nicht überschreiten.");
+
+    ["totalHours","bestName","bestHour",
+    "saving","annualSaving"]
+    .forEach(id => txt(id, "–"));
+
+    return;
+  }
+
+  txt("error", "");
+
+  const variants = [];
+
+  if (active("newActive")) {
+    variants.push(
+      purchase("new", "Neukauf",
+      years, hours, fuelprice, driver)
+    );
+  }
+
+  if (active("usedActive")) {
+    variants.push(
+      purchase("used", "Gebrauchtkauf",
+      years, hours, fuelprice, driver)
+    );
+  }
+
+  if (active("rentActive")) {
+    variants.push(
+      rental(years, hours, fuelprice, driver)
+    );
+  }
+
+  if (active("leaseActive")) {
+    variants.push(
+      leasing(years, hours, fuelprice, driver)
+    );
+  }
+
+  if (variants.length < 2) {
+
+    txt("error",
+      "Bitte mindestens zwei Varianten aktivieren.");
+
+    ["totalHours","bestName","bestHour",
+    "saving","annualSaving"]
+    .forEach(id => txt(id, "–"));
+
+    return;
+  }
+
+  variants.sort((a, b) => a.total - b.total);
+
+  const totalHours = years * hours;
+
+  const best = variants[0];
+
+  const worst = variants[variants.length - 1];
+
+  const saving = worst.total - best.total;
+
+  const winners = variants.filter(item =>
+    Math.abs(item.total - best.total) < 0.01
+  );
+
+  txt("totalHours", number(totalHours) + " h");
+
+  txt("bestName", winners.length > 1
+    ? "Kostengleich: " + winners.map(item =>
+      item.name + " (" + item.type + ")"
+      ).join(" / ")
+    : best.name + " (" + best.type + ")"
+  );
+
+  txt("bestHour",
+    euro(best.total / totalHours) + " / h");
+
+  txt("saving", euro(saving));
+
+  txt("annualSaving", euro(saving / years));
+
+  variants.forEach((item, index) => {
+
+    const isWinner =
+      Math.abs(item.total - best.total) < 0.01;
+
+    const card = document.createElement("div");
+
+    card.className = "compare-item"
+      + (isWinner ? " winner" : "");
+
+    const heading = document.createElement("h3");
+
+    heading.textContent =
+      (isWinner ? "✓ " : (index + 1) + ". ")
+      + item.name + " – " + item.type;
+
+    card.appendChild(heading);
+
+    const cost = document.createElement("div");
+
+    cost.className = "big";
+
+    cost.textContent =
+      euro(item.total / totalHours) + " / h";
+
+    card.appendChild(cost);
+
+    const bar = document.createElement("div");
+    bar.className = "bar";
+
+    const fill = document.createElement("div");
+    fill.className = "barfill";
+
+    fill.style.width = worst.total > 0
+      ? (item.total / worst.total * 100) + "%"
+      : "0%";
+
+    if (isWinner) {
+      fill.style.background = "#a4d65e";
+    }
+
+    bar.appendChild(fill);
+    card.appendChild(bar);
+
+    addRow(card, "Maschinenkosten ohne Fahrer / h",
+      euro(item.machineTotal / totalHours));
+
+    addRow(card, "Gesamtkosten / Jahr",
+      euro(item.total / years));
+
+    addRow(card, "Gesamtkosten im Vergleichszeitraum",
+      euro(item.total));
+
+    addRow(card, "Wertverlust inkl. Zinsen bzw. Vertragskosten",
+      euro(item.capitalCost));
+
+    addRow(card, "Anfänglicher Eigenkapitalbedarf",
+      euro(item.initial));
+
+    if (item.purchase) {
+
+      addRow(card, "Jährliche Kreditrate während der Finanzierung",
+        euro(item.payment));
+
+      addRow(card, "Kreditzinsen im Vergleichszeitraum",
+        euro(item.interest));
+
+      addRow(card, "Restschuld am Ende",
+        euro(item.balance));
+    }
+
+    addRow(card, "Mehrkosten gegenüber günstigster Variante",
+      euro(item.total - best.total));
+
+    resultBox.appendChild(card);
+  });
+}
+
+document.querySelectorAll("input").forEach(input => {
+  input.addEventListener("input", calculate);
+});
+
+document.getElementById("calculator")
+.addEventListener("reset", () => {
+  setTimeout(calculate, 0);
+});
+
+document.getElementById("calculator")
+.addEventListener("submit", event => {
+  event.preventDefault();
+  calculate();
+});
+
+calculate();
+
+</script>
+
+</body>
+</html>
+
