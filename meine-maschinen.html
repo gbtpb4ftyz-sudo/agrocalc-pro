@@ -1,1 +1,816 @@
 
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#142b22">
+<title>Meine Maschinen | AgroCalc PRO</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #101914;
+  color: white;
+  font-family: -apple-system, Arial, sans-serif;
+}
+header {
+  padding: 25px 20px;
+  background: #142b22;
+  border-bottom: 3px solid #a4d65e;
+}
+header a {
+  color: #a4d65e;
+  text-decoration: none;
+}
+h1 {
+  margin: 15px 0 0;
+  font-size: 30px;
+}
+h1 span {
+  color: #a4d65e;
+}
+header p {
+  color: #aab9af;
+}
+main {
+  padding: 20px;
+  max-width: 900px;
+  margin: auto;
+}
+.card {
+  background: #1c2c23;
+  border: 1px solid #34483b;
+  border-radius: 16px;
+  padding: 20px;
+  margin-bottom: 18px;
+}
+h2 {
+  font-size: 20px;
+  color: #a4d65e;
+  margin-top: 0;
+}
+h3 {
+  margin: 0 0 10px;
+  overflow-wrap: anywhere;
+}
+label {
+  display: block;
+  font-size: 14px;
+  color: #c3d0c7;
+  margin: 15px 0 7px;
+}
+input, select {
+  width: 100%;
+  padding: 14px;
+  background: #101914;
+  border: 1px solid #405647;
+  border-radius: 10px;
+  color: white;
+  font-size: 16px;
+}
+input:focus, select:focus {
+  outline: 1px solid #a4d65e;
+}
+button, .linkbutton {
+  display: block;
+  width: 100%;
+  padding: 14px;
+  margin-top: 12px;
+  border: none;
+  border-radius: 10px;
+  background: #a4d65e;
+  color: #101914;
+  font-size: 15px;
+  font-weight: bold;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+.secondary {
+  background: #34483b;
+  color: white;
+}
+.delete {
+  background: #482525;
+  color: #ff9999;
+}
+.result {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 0;
+  border-bottom: 1px solid #34483b;
+}
+.result strong {
+  text-align: right;
+}
+.highlight {
+  background: #142b22;
+  border: 1px solid #a4d65e;
+  border-radius: 12px;
+  padding: 18px;
+  margin-top: 15px;
+  text-align: center;
+}
+.big {
+  font-size: 30px;
+  font-weight: bold;
+  color: #a4d65e;
+  margin: 10px 0;
+}
+small, .note {
+  color: #aab9af;
+}
+.note {
+  font-size: 13px;
+  line-height: 1.6;
+}
+.machine {
+  padding: 18px;
+  background: #142019;
+  border: 1px solid #34483b;
+  border-radius: 12px;
+  margin-top: 15px;
+}
+.tag {
+  display: inline-block;
+  background: #34483b;
+  color: #c3d0c7;
+  border-radius: 6px;
+  padding: 5px 9px;
+  font-size: 12px;
+  margin-bottom: 12px;
+}
+.actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.empty {
+  text-align: center;
+  padding: 25px 10px;
+  color: #aab9af;
+}
+#message {
+  color: #a4d65e;
+  overflow-wrap: anywhere;
+}
+footer {
+  padding: 25px;
+  text-align: center;
+  font-size: 12px;
+  color: #aab9af;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <a href="index.html">← Dashboard</a>
+  <h1>AgroCalc <span>PRO</span></h1>
+  <p>Meine Maschinen und Kalkulationen</p>
+</header>
+
+<main>
+
+<div class="card">
+  <h2>01 – Maschinenpark Übersicht</h2>
+
+  <div class="highlight">
+    <small>Gespeicherte Kalkulationen</small>
+    <div class="big" id="count">0</div>
+  </div>
+
+  <div class="result">
+    <span>Erfasster Maschinenwert (Kaufpreise)</span>
+    <strong id="totalValue">0 €</strong>
+  </div>
+
+  <div class="result">
+    <span>Geplante Betriebsstunden / Jahr</span>
+    <strong id="totalHours">0 h</strong>
+  </div>
+
+  <div class="highlight">
+    <small>Maschinenkosten inkl. Fahrer / Jahr</small>
+    <div class="big" id="totalCost">0 €</div>
+  </div>
+
+  <p class="note">
+    Die Summen berücksichtigen ausschließlich
+    gespeicherte Maschinenkalkulationen, die
+    für den Maschinenpark aktiviert wurden.
+    Alternative Angebote und doppelte
+    Kalkulationen können ausgeschlossen werden.
+  </p>
+</div>
+
+<div class="card">
+  <h2>02 – Neue Kalkulation</h2>
+
+  <a class="linkbutton" href="maschinen.html">
+    + Maschinenkalkulation
+  </a>
+
+  <a class="linkbutton secondary" href="investition.html">
+    + Investitionsrechnung
+  </a>
+
+  <a class="linkbutton secondary" href="betriebsstunden.html">
+    + Betriebsstundenermittlung
+  </a>
+
+  <a class="linkbutton secondary" href="verrechnung.html">
+    + Verrechnungssatz
+  </a>
+
+  <a class="linkbutton secondary" href="vergleich.html">
+    + Maschinenvergleich
+  </a>
+</div>
+
+<div class="card">
+  <h2>03 – Gespeicherte Kalkulationen</h2>
+
+  <label>Maschine oder Kalkulation suchen</label>
+  <input type="search" id="search"
+  placeholder="Hersteller, Modell, Bezeichnung">
+
+  <label>Kategorie</label>
+  <select id="filter">
+    <option value="all">Alle Kalkulationen</option>
+    <option value="maschinen">Maschinenkalkulation</option>
+    <option value="investition">Investitionsrechnung</option>
+    <option value="betriebsstunden">Betriebsstundenermittlung</option>
+    <option value="verrechnung">Verrechnungssätze</option>
+    <option value="vergleich">Maschinenvergleich</option>
+  </select>
+
+  <div id="list"></div>
+</div>
+
+<div class="card">
+  <h2>04 – Datensicherung</h2>
+
+  <button type="button" onclick="exportData()">
+    Datensicherung herunterladen
+  </button>
+
+  <button type="button" class="secondary"
+  onclick="document.getElementById('importFile').click()">
+    Datensicherung wiederherstellen
+  </button>
+
+  <input type="file" id="importFile"
+  accept=".json,application/json" hidden
+  style="display:none">
+
+  <p id="message" role="status"></p>
+
+  <p class="note">
+    Deine Daten werden lokal auf diesem Gerät
+    im Browser gespeichert. Beim Löschen der
+    Browserdaten können die Kalkulationen
+    verloren gehen. Erstelle deshalb regelmäßig
+    eine Datensicherung.
+  </p>
+</div>
+
+</main>
+
+<footer>
+  AgroCalc PRO – Landtechnik. Kosten. Wirtschaftlichkeit.
+</footer>
+
+<script>
+
+const STORAGE_KEY = "agrocalc_records_v1";
+
+const TYPES = {
+  maschinen: "Maschinenkalkulation",
+  investition: "Investitionsrechnung",
+  betriebsstunden: "Betriebsstundenermittlung",
+  verrechnung: "Verrechnungssätze",
+  vergleich: "Maschinenvergleich"
+};
+
+const PAGES = {
+  maschinen: "maschinen.html",
+  investition: "investition.html",
+  betriebsstunden: "betriebsstunden.html",
+  verrechnung: "verrechnung.html",
+  vergleich: "vergleich.html"
+};
+
+function uid() {
+  if (window.crypto && crypto.randomUUID) {
+    return crypto.randomUUID();
+  }
+  return Date.now().toString(36)
+    + Math.random().toString(36).slice(2);
+}
+
+function euro(value) {
+  return Number(value).toLocaleString("de-DE", {
+    style: "currency",
+    currency: "EUR"
+  });
+}
+
+function number(value) {
+  return Number(value).toLocaleString("de-DE", {
+    maximumFractionDigits: 1
+  });
+}
+
+function txt(id, value) {
+  document.getElementById(id).textContent = value;
+}
+
+function validRecord(record) {
+
+  return record
+    && typeof record === "object"
+    && typeof record.id === "string"
+    && record.id.length > 0
+    && typeof record.name === "string"
+    && Object.prototype.hasOwnProperty.call(
+      TYPES, record.type
+    )
+    && record.data
+    && typeof record.data === "object"
+    && !Array.isArray(record.data)
+    && Object.values(record.data).every(value =>
+      typeof value === "string"
+      || typeof value === "boolean"
+      || (typeof value === "number"
+      && Number.isFinite(value))
+    );
+}
+
+function getRecords() {
+
+  const raw = localStorage.getItem(STORAGE_KEY);
+
+  if (raw === null) {
+    return [];
+  }
+
+  const records = JSON.parse(raw);
+
+  if (!Array.isArray(records)
+      || !records.every(validRecord)) {
+
+    throw new Error("Ungültige gespeicherte Daten");
+  }
+
+  return records;
+}
+
+function saveRecords(records) {
+
+  try {
+
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify(records)
+    );
+
+    return true;
+
+  } catch (error) {
+
+    txt("message",
+      "Speichern fehlgeschlagen. Bitte Browserspeicher prüfen.");
+
+    return false;
+  }
+}
+
+function numeric(value) {
+
+  const result = Number(value);
+
+  return Number.isFinite(result)
+    && result >= 0 ? result : 0;
+}
+
+function updateOverview(records) {
+
+  let totalValue = 0;
+  let totalHours = 0;
+  let totalCost = 0;
+
+  records.forEach(record => {
+
+    if (record.type === "maschinen"
+        && record.inFleet === true) {
+
+      totalValue += numeric(
+        record.summary?.price
+      );
+
+      totalHours += numeric(
+        record.summary?.hours
+      );
+
+      totalCost += numeric(
+        record.summary?.annualCost
+      );
+    }
+  });
+
+  txt("count", records.length);
+  txt("totalValue", euro(totalValue));
+  txt("totalHours", number(totalHours) + " h");
+  txt("totalCost", euro(totalCost));
+}
+
+function addRow(parent, label, content) {
+
+  const row = document.createElement("div");
+  row.className = "result";
+
+  const span = document.createElement("span");
+  span.textContent = label;
+
+  const strong = document.createElement("strong");
+  strong.textContent = content;
+
+  row.appendChild(span);
+  row.appendChild(strong);
+
+  parent.appendChild(row);
+}
+
+function addButton(parent, label, style, action) {
+
+  const button = document.createElement("button");
+
+  button.type = "button";
+  button.textContent = label;
+  button.className = style;
+
+  button.addEventListener("click", action);
+
+  parent.appendChild(button);
+}
+
+function render() {
+
+  let records;
+
+  try {
+
+    records = getRecords();
+
+  } catch (error) {
+
+    txt("message",
+      "Gespeicherte Daten konnten nicht gelesen werden.");
+
+    return;
+  }
+
+  updateOverview(records);
+
+  const search = document.getElementById("search")
+    .value.toLowerCase().trim();
+
+  const filter = document.getElementById("filter")
+    .value;
+
+  const list = document.getElementById("list");
+
+  list.replaceChildren();
+
+  const filtered = records.filter(record => {
+
+    const matchesSearch =
+      (record.name + " " + TYPES[record.type])
+      .toLowerCase().includes(search);
+
+    const matchesFilter =
+      filter === "all" || record.type === filter;
+
+    return matchesSearch && matchesFilter;
+  });
+
+  filtered.sort((a, b) =>
+    String(b.updatedAt || "")
+    .localeCompare(String(a.updatedAt || ""))
+  );
+
+  if (filtered.length === 0) {
+
+    const empty = document.createElement("div");
+
+    empty.className = "empty";
+
+    empty.textContent = records.length === 0
+      ? "Noch keine Kalkulationen gespeichert."
+      : "Keine passenden Kalkulationen gefunden.";
+
+    list.appendChild(empty);
+
+    return;
+  }
+
+  filtered.forEach(record => {
+
+    const card = document.createElement("div");
+    card.className = "machine";
+
+    const tag = document.createElement("div");
+    tag.className = "tag";
+    tag.textContent = TYPES[record.type];
+
+    card.appendChild(tag);
+
+    const heading = document.createElement("h3");
+    heading.textContent = record.name;
+
+    card.appendChild(heading);
+
+    const date = new Date(record.updatedAt);
+
+    if (!Number.isNaN(date.getTime())) {
+
+      const dateText = document.createElement("small");
+
+      dateText.textContent = "Zuletzt bearbeitet: "
+        + date.toLocaleDateString("de-DE");
+
+      card.appendChild(dateText);
+    }
+
+    if (record.summary?.price != null) {
+
+      addRow(card, "Kaufpreis",
+        euro(numeric(record.summary.price)));
+    }
+
+    if (record.summary?.hours != null) {
+
+      addRow(card, "Betriebsstunden / Jahr",
+        number(numeric(record.summary.hours)) + " h");
+    }
+
+    if (record.summary?.hourCost != null) {
+
+      addRow(card, "Kosten / Stunde inkl. Fahrer",
+        euro(numeric(record.summary.hourCost)));
+    }
+
+    if (record.summary?.annualCost != null) {
+
+      addRow(card, "Kosten / Jahr inkl. Fahrer",
+        euro(numeric(record.summary.annualCost)));
+    }
+
+    if (record.type === "maschinen") {
+
+      const label = document.createElement("label");
+
+      const checkbox = document.createElement("input");
+
+      checkbox.type = "checkbox";
+      checkbox.style.width = "20px";
+      checkbox.style.marginRight = "10px";
+      checkbox.style.accentColor = "#a4d65e";
+      checkbox.checked = record.inFleet === true;
+
+      checkbox.addEventListener("change", () => {
+
+        const all = getRecords();
+
+        const target = all.find(item =>
+          item.id === record.id
+        );
+
+        if (target) {
+
+          target.inFleet = checkbox.checked;
+
+          if (saveRecords(all)) {
+            render();
+          } else {
+            checkbox.checked = record.inFleet === true;
+          }
+        }
+      });
+
+      label.appendChild(checkbox);
+
+      label.appendChild(
+        document.createTextNode(
+          "Zum Maschinenpark zählen"
+        )
+      );
+
+      card.appendChild(label);
+    }
+
+    addButton(card, "Öffnen und bearbeiten", "", () => {
+
+      window.location.href = PAGES[record.type]
+        + "?id=" + encodeURIComponent(record.id);
+    });
+
+    const actions = document.createElement("div");
+
+    actions.className = "actions";
+
+    addButton(actions, "Umbenennen", "secondary",
+      () => renameRecord(record.id));
+
+    addButton(actions, "Duplizieren", "secondary",
+      () => duplicateRecord(record.id));
+
+    card.appendChild(actions);
+
+    addButton(card, "Löschen", "delete",
+      () => deleteRecord(record.id));
+
+    list.appendChild(card);
+  });
+}
+
+function renameRecord(id) {
+
+  const records = getRecords();
+
+  const record = records.find(item => item.id === id);
+
+  if (!record) return;
+
+  const name = prompt(
+    "Neue Bezeichnung eingeben:",
+    record.name
+  );
+
+  if (!name || !name.trim()) return;
+
+  record.name = name.trim();
+  record.updatedAt = new Date().toISOString();
+
+  if (saveRecords(records)) {
+    render();
+  }
+}
+
+function duplicateRecord(id) {
+
+  const records = getRecords();
+
+  const original = records.find(item => item.id === id);
+
+  if (!original) return;
+
+  const copy = JSON.parse(JSON.stringify(original));
+
+  copy.id = uid();
+  copy.name = original.name + " – Kopie";
+  copy.inFleet = false;
+  copy.updatedAt = new Date().toISOString();
+
+  records.push(copy);
+
+  if (saveRecords(records)) {
+    render();
+  }
+}
+
+function deleteRecord(id) {
+
+  if (!confirm(
+    "Diese Kalkulation wirklich löschen?"
+  )) return;
+
+  const records = getRecords()
+    .filter(item => item.id !== id);
+
+  if (saveRecords(records)) {
+    render();
+  }
+}
+
+function exportData() {
+
+  try {
+
+    const backup = {
+      app: "AgroCalc PRO",
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      records: getRecords()
+    };
+
+    const blob = new Blob(
+      [JSON.stringify(backup, null, 2)],
+      {type: "application/json"}
+    );
+
+    const url = URL.createObjectURL(blob);
+
+    const link = document.createElement("a");
+
+    link.href = url;
+
+    link.download = "AgroCalc-PRO-Backup-"
+      + new Date().toISOString().slice(0, 10)
+      + ".json";
+
+    document.body.appendChild(link);
+
+    link.click();
+
+    link.remove();
+
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+    txt("message", "Datensicherung erstellt.");
+
+  } catch (error) {
+
+    txt("message", "Datensicherung fehlgeschlagen.");
+  }
+}
+
+document.getElementById("importFile")
+.addEventListener("change", async function() {
+
+  const file = this.files[0];
+
+  if (!file) return;
+
+  try {
+
+    const backup = JSON.parse(await file.text());
+
+    if (backup.app !== "AgroCalc PRO"
+        || backup.version !== 1
+        || !Array.isArray(backup.records)
+        || !backup.records.every(validRecord)) {
+
+      throw new Error("Ungültige Datensicherung");
+    }
+
+    const records = getRecords();
+
+    const existing = new Set(
+      records.map(record => record.id)
+    );
+
+    let added = 0;
+
+    backup.records.forEach(record => {
+
+      if (!existing.has(record.id)) {
+
+        records.push(record);
+        existing.add(record.id);
+        added++;
+      }
+    });
+
+    if (saveRecords(records)) {
+
+      render();
+
+      txt("message",
+        added + " Kalkulationen hinzugefügt. "
+        + "Vorhandene Daten wurden nicht überschrieben.");
+    }
+
+  } catch (error) {
+
+    txt("message",
+      "Die Datensicherung konnte nicht importiert werden.");
+
+  } finally {
+
+    this.value = "";
+  }
+});
+
+document.getElementById("search")
+.addEventListener("input", render);
+
+document.getElementById("filter")
+.addEventListener("change", render);
+
+window.addEventListener("pageshow", render);
+
+render();
+
+</script>
+
+</body>
+</html>
+
