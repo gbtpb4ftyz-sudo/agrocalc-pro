@@ -475,12 +475,17 @@ async function exportPDF() {
   doc.setTextColor(255, 255, 255);
   doc.setFontSize(24);
   doc.text("AgroCalc PRO", 15, 16);
-const logo = document.querySelector('img[src="Logo.PNG"]');
+try {
+  const logo = new Image();
+  logo.src = "./Logo.PNG";
+  await logo.decode();
 
-if (logo && logo.complete && logo.naturalWidth > 0) {
   const breite = 30;
   const hoehe = breite * logo.naturalHeight / logo.naturalWidth;
+
   doc.addImage(logo, "PNG", 165, (35 - hoehe) / 2, breite, hoehe);
+} catch (error) {
+  console.error("Logo konnte nicht geladen werden:", error);
 }
   doc.setFontSize(11);
   doc.text("Maschinenkalkulation", 15, 25);
