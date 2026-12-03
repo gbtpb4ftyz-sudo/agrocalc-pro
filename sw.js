@@ -1,5 +1,4 @@
-const CACHE_NAME = "agrocalc-pro-v1";
-
+const CACHE_NAME = "agrocalc-pro-v2";
 const FILES = [
   "./",
   "./index.html",
